@@ -226,6 +226,37 @@ header:before{
 }
 @media(max-width:650px){.logo:before{top:-11px;left:2px;width:21px;height:17px}.logo:after{top:-14px;left:16px;width:6px;height:6px}}
 
+
+
+/* More dimensional, realistic lettering for the brand and hero headline */
+.logo{
+  color:transparent;
+  background:linear-gradient(180deg,#fff 0%,#e9e3f2 22%,#a99bbd 48%,#f8f3ff 58%,#8d7ba6 78%,#eee8f5 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-stroke:.35px #ffffff55;
+  text-shadow:0 1px 0 #ffffff35,0 2px 0 #5b4b70,0 4px 10px #000b,0 0 18px #b783ff35;
+}
+.logo span{
+  color:transparent;
+  background:linear-gradient(180deg,#f9eaff 0%,#d4a9ff 28%,#8c55c5 54%,#e8cfff 68%,#70419e 100%);
+  -webkit-background-clip:text;background-clip:text;
+  text-shadow:0 1px 0 #ffffff35,0 3px 0 #42275f,0 5px 12px #000b,0 0 20px #a56cff66;
+}
+h1 span{
+  color:transparent;
+  background:linear-gradient(180deg,#fff 0%,#eee8f6 20%,#b5a7c7 43%,#fff 54%,#9b86b5 76%,#e9e0f2 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-stroke:.5px #ffffff45;
+  text-shadow:0 1px 0 #ffffff45,0 3px 0 #453452,0 7px 18px #0009,0 0 28px #a56cff55;
+}
+h1 span[data-copy="hero-highlight"]{
+  background-image:linear-gradient(180deg,#fff4ff 0%,#e2c6ff 22%,#ad78e1 48%,#f5e6ff 58%,#8052b2 82%,#d7b6f5 100%);
+  -webkit-background-clip:text;background-clip:text;
+}
+@media(max-width:650px){
+  .logo,h1 span{-webkit-text-stroke:.25px #ffffff40}
+}
+
 </style>
 </head>
 <body>
@@ -250,7 +281,7 @@ header:before{
 </main>
 <footer><span>© <span id="year"></span> MRAMORSHOP</span><span>BLACK MARBLE · PURPLE LIGHT</span></footer>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="catalog.js?v=20261213-13"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="catalog.js?v=20261213-14"></script><script>
 document.getElementById('year').textContent=new Date().getFullYear();
 const intro=document.getElementById('introScreen');
 const enterIntro=()=>{if(!intro)return;intro.classList.add('is-leaving');window.setTimeout(()=>intro.remove(),750);};
