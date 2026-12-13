@@ -13,7 +13,7 @@
     const list = products.filter(p => (!category || p.category === category) &&
       [p.name,p.category,p.description].join(" ").toLowerCase().includes(q));
     grid.innerHTML = list.length ? list.map(p => `<article class="product-card">
-      ${p.image_url ? `<img src="${safe(p.image_url)}" alt="${safe(p.name)}" loading="lazy">` : '<div style="height:190px;display:grid;place-items:center;color:#8f79a6">MRAMORSHOP</div>'}
+      ${p.image_url ? `<div class="product-media"><img src="${safe(p.image_url)}" alt="${safe(p.name)}" loading="lazy"></div>` : '<div class="product-media product-media-empty"><span>MRAMORSHOP</span></div>'}
       <div class="product-body"><div class="product-category">${safe(p.category)}</div><h3>${safe(p.name)}</h3>
       <p class="product-description">${safe(p.description || "")}</p><div class="product-price">${money(p.price)}</div></div></article>`).join("") :
       '<div class="catalog-empty">Пока нет опубликованных товаров.</div>';
