@@ -406,51 +406,20 @@ function playIntroWhoosh(){
   }catch(e){}
 }
 
-let winterAudio=null,winterMusicOn=false;
+const winterAudio=new Audio('Frank_Sinatra_-_Let_It_Snow_Let_It_Snow_Let_It_Snow_48242548.mp3');
+winterAudio.loop=true;
+winterAudio.preload='auto';
+winterAudio.volume=0.05;
+let winterMusicOn=false;
 function startWinterMusic(){
-  try{
-    const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
-    if(!winterAudio){
-      const ctx=new AudioCtx(),beat=.34;
-      const E=659.25,F=698.46,G=783.99,C=523.25,D=587.33;
-      /* Public-domain Jingle Bells chorus, arranged as a soft bell-like instrumental. */
-      const notes=[
-        [E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1],[D,1],[E,4],
-        [F,1],[F,1],[F,1],[F,1],[F,1],[E,1],[E,1],[E,1],[E,1],[D,1],[D,1],[E,1],[D,2],[G,2],
-        [E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1],[D,1],[E,4],
-        [F,1],[F,1],[F,1],[F,1],[F,1],[E,1],[E,1],[E,1],[G,1],[G,1],[F,1],[D,1],[C,4]
-      ];
-      const duration=notes.reduce((sum,n)=>sum+n[1]*beat,0),length=Math.ceil(ctx.sampleRate*duration);
-      const buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);
-      let cursor=0;
-      const events=notes.map(([freq,beats])=>{const e={start:cursor,end:cursor+beats*beat,freq};cursor=e.end;return e;});
-      for(let i=0;i<length;i++){
-        const t=i/ctx.sampleRate;
-        let sample=0;
-        for(const e of events){
-          if(t<e.start||t>=e.end||!e.freq)continue;
-          const age=t-e.start,remaining=e.end-t;
-          const envelope=Math.min(1,age/.018,remaining/.045)*Math.exp(-age*1.65);
-          const phase=2*Math.PI*e.freq*age;
-          sample+=(Math.sin(phase)+.22*Math.sin(phase*2)+.07*Math.sin(phase*3))*envelope*.34;
-        }
-        data[i]=sample*.13;
-      }
-      const source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;
-      const gain=ctx.createGain();gain.gain.value=0;
-      source.connect(gain);gain.connect(ctx.destination);source.start();
-      winterAudio={ctx,source,gain};
-    }
-    winterAudio.ctx.resume();
-    winterAudio.gain.gain.cancelScheduledValues(winterAudio.ctx.currentTime);
-    winterAudio.gain.gain.setTargetAtTime(.42,winterAudio.ctx.currentTime,.9);
+  winterAudio.play().then(()=>{
     winterMusicOn=true;updateMusicButton();
-  }catch(e){}
+  }).catch(()=>{
+    winterMusicOn=false;updateMusicButton();
+  });
 }
 function stopWinterMusic(){
-  if(!winterAudio)return;
-  winterAudio.gain.gain.cancelScheduledValues(winterAudio.ctx.currentTime);
-  winterAudio.gain.gain.setTargetAtTime(0,winterAudio.ctx.currentTime,.25);
+  winterAudio.pause();
   winterMusicOn=false;updateMusicButton();
 }
 function updateMusicButton(){
