@@ -107,6 +107,60 @@ input,select,textarea{font-size:16px}
 @keyframes intro-marble{to{transform:rotate(332deg) translateX(2%)}}
 @media(prefers-reduced-motion:reduce){.intro-screen:before,.intro-screen:after,.intro-inner,.intro-line,.intro-caption,.intro-enter{animation:none;opacity:1;transform:none;filter:none}.intro-line{width:min(280px,65vw)}}
 
+
+/* Pixel mosaic visual theme */
+:root{--pixel-pink:#e56b9b;--pixel-violet:#8d75c8;--pixel-cyan:#4ba9c6;--pixel-lime:#9bb64b;--pixel-gold:#c59a43;--pixel-teal:#45a58a}
+.btn,.admin-product-row button,.intro-enter{
+  border-radius:2px!important;border:1px solid #9870a8!important;
+  background-color:#17131f!important;
+  background-image:repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 7px),repeating-linear-gradient(90deg,#ffffff08 0 1px,transparent 1px 7px),linear-gradient(135deg,#282033,#100d17)!important;
+  box-shadow:inset 0 0 0 1px #ffffff12,0 0 0 2px #09070f,0 0 0 3px #684b7a,0 7px 18px #0008!important;
+  letter-spacing:.12em;text-transform:uppercase;
+}
+.btn.primary,.intro-enter{
+  border-color:#d276a0!important;
+  background-image:repeating-linear-gradient(0deg,#ffffff12 0 1px,transparent 1px 7px),repeating-linear-gradient(90deg,#ffffff12 0 1px,transparent 1px 7px),linear-gradient(135deg,#673c68,#30203f)!important;
+  box-shadow:inset 0 0 0 1px #ffffff20,0 0 0 2px #09070f,0 0 0 3px #b65b8a,0 0 22px #bd5b9840!important;
+}
+.btn:hover,.admin-product-row button:hover,.intro-enter:hover{filter:brightness(1.22);transform:translateY(-2px)}
+.btn:active,.admin-product-row button:active,.intro-enter:active{transform:translateY(2px);filter:brightness(.9)}
+.product-card{
+  --tile-accent:var(--pixel-pink);
+  position:relative;isolation:isolate;border-radius:2px!important;
+  border:1px solid color-mix(in srgb,var(--tile-accent) 78%,#ffffff 10%)!important;
+  background:linear-gradient(145deg,#19151f,#0c0b11)!important;
+  box-shadow:inset 0 0 0 1px #ffffff12,0 0 0 2px #09070f,0 0 0 3px color-mix(in srgb,var(--tile-accent) 45%,transparent),0 12px 25px #0008;
+  transition:transform .18s ease,box-shadow .18s ease;
+}
+.product-card:nth-child(6n+2){--tile-accent:var(--pixel-violet)}
+.product-card:nth-child(6n+3){--tile-accent:var(--pixel-cyan)}
+.product-card:nth-child(6n+4){--tile-accent:var(--pixel-lime)}
+.product-card:nth-child(6n+5){--tile-accent:var(--pixel-gold)}
+.product-card:nth-child(6n){--tile-accent:var(--pixel-teal)}
+.product-card:hover{transform:translateY(-4px);box-shadow:inset 0 0 0 1px #ffffff20,0 0 0 2px #09070f,0 0 0 3px var(--tile-accent),0 0 24px color-mix(in srgb,var(--tile-accent) 32%,transparent)}
+.product-media{height:190px;position:relative;overflow:hidden;background:#100e16;border-bottom:1px solid color-mix(in srgb,var(--tile-accent) 70%,transparent)}
+.product-media:after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.42;
+  background-image:repeating-linear-gradient(0deg,transparent 0 7px,#08070d99 7px 8px),repeating-linear-gradient(90deg,transparent 0 7px,#08070d99 7px 8px),radial-gradient(square,var(--tile-accent) 0 1px,transparent 2px);
+  background-size:8px 8px,8px 8px,17px 17px;
+  mix-blend-mode:screen;
+}
+.product-media img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(.82) contrast(1.08)}
+.product-media-empty{display:grid;place-items:center;color:var(--tile-accent);font-weight:900;letter-spacing:.2em;text-shadow:0 0 18px var(--tile-accent)}
+.product-body{background:linear-gradient(180deg,#17131e,#0e0c13)}
+.product-category{color:var(--tile-accent)!important}
+.product-price{color:#f4d8e6;text-shadow:0 0 14px color-mix(in srgb,var(--tile-accent) 30%,transparent)}
+.catalog-toolbar input,.catalog-toolbar select,.admin-form input,.admin-form textarea,.content-edit-row input,.content-edit-row textarea{
+  border-radius:2px!important;border-color:#55415e!important;
+  background-image:repeating-linear-gradient(0deg,#ffffff06 0 1px,transparent 1px 8px),repeating-linear-gradient(90deg,#ffffff06 0 1px,transparent 1px 8px)!important;
+}
+.catalog-empty,.admin-panel,.site-content-tools,.content-edit-row,.contact,.card{
+  border-radius:2px!important;border-color:#5b4667!important;
+  box-shadow:inset 0 0 0 1px #ffffff08;
+}
+.admin-product-row{border-radius:2px!important;border-color:#55415e!important;background:linear-gradient(100deg,#191420,#0f0d14)}
+@media(max-width:650px){.product-media{height:clamp(125px,38vw,190px)}}
+
 </style>
 </head>
 <body>
@@ -131,7 +185,7 @@ input,select,textarea{font-size:16px}
 </main>
 <footer><span>© <span id="year"></span> MRAMORSHOP</span><span>BLACK MARBLE · PURPLE LIGHT</span></footer>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="catalog.js?v=20261213-7"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="catalog.js?v=20261213-8"></script><script>
 document.getElementById('year').textContent=new Date().getFullYear();
 const intro=document.getElementById('introScreen');
 const enterIntro=()=>{if(!intro)return;intro.classList.add('is-leaving');window.setTimeout(()=>intro.remove(),750);};
