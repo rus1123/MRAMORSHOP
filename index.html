@@ -11,7 +11,7 @@
 :root{color-scheme:dark;--bg:#09070f;--panel:#151020;--line:#39264e;--purple:#a56cff;--muted:#b9aec8}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% 12%,#392052 0,transparent 36%),radial-gradient(ellipse at 10% 70%,#21132f 0,transparent 38%),linear-gradient(145deg,#08070c,#100b18 60%,#08070d);color:#f7f1ff;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background:repeating-linear-gradient(125deg,transparent 0 95px,#b783ff20 96px,transparent 98px 180px)}
-.wrap{width:min(980px,calc(100% - 32px));margin:auto;position:relative}
+.wrap{width:min(980px,calc(100% - 32px));margin:auto;position:relative;z-index:2}
 header{height:74px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
 .logo{font-weight:900;letter-spacing:.16em}.logo span{color:var(--purple)}
 .pill{font-size:11px;color:#d9c2ff;border:1px solid #67468c;border-radius:99px;padding:8px 11px;letter-spacing:.12em}
@@ -243,7 +243,7 @@ h1 span[data-copy="hero-highlight"]{
 
 
 /* Winter snow: visible falling flakes and settled snow on the hero lettering */
-.snowfall{position:fixed;inset:0;z-index:20;overflow:hidden;pointer-events:none}
+.snowfall{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none}
 .snowfall span{position:absolute;top:-35px;color:#fff;text-shadow:0 0 7px #dff4ff,0 0 15px #b9dcff;font-size:clamp(12px,2vw,20px);opacity:.88;animation:snow-drift linear infinite}
 .snowfall span:nth-child(1){left:4%;animation-duration:13s;animation-delay:-8s}
 .snowfall span:nth-child(2){left:11%;font-size:13px;animation-duration:17s;animation-delay:-3s}
@@ -360,7 +360,8 @@ body:after{
 .ambient-toggle[hidden]{display:none}
 </style>
 </head>
-<body>\n<div class="snowfall" aria-hidden="true"><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span></div>
+<body>
+<div class="snowfall" aria-hidden="true"><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span></div>
 <div class="intro-screen" id="introScreen" role="dialog" aria-label="Добро пожаловать в MramorShop"><div class="intro-inner"><div class="intro-mark">MRAMOR<span>SHOP</span></div><div class="intro-line"></div><div class="intro-caption">ТЁМНАЯ ЭСТЕТИКА · ЧИСТЫЙ СТИЛЬ</div><button class="intro-enter" id="introEnter" type="button">ВОЙТИ НА САЙТ</button></div></div>
 <button class="ambient-toggle" id="ambientToggle" type="button" aria-pressed="false" hidden>♫ МУЗЫКА: ВЫКЛ</button>
 <div class="wrap">
@@ -409,7 +410,7 @@ function playIntroWhoosh(){
 const winterAudio=new Audio('Frank_Sinatra_-_Let_It_Snow_Let_It_Snow_Let_It_Snow_48242548.mp3');
 winterAudio.loop=true;
 winterAudio.preload='auto';
-winterAudio.volume=0.02;
+winterAudio.volume=0.01;
 let winterMusicOn=false;
 function startWinterMusic(){
   winterAudio.play().then(()=>{
