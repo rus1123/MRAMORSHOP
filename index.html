@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#09070f">
+<meta name="description" content="MramorShop — информационная страница проекта.">
+<title>MramorShop</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#09070f;--panel:#151020;--line:#39264e;--purple:#a56cff;--muted:#b9aec8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% 12%,#392052 0,transparent 36%),radial-gradient(ellipse at 10% 70%,#21132f 0,transparent 38%),linear-gradient(145deg,#08070c,#100b18 60%,#08070d);color:#f7f1ff;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background:repeating-linear-gradient(125deg,transparent 0 95px,#b783ff20 96px,transparent 98px 180px)}
+.wrap{width:min(980px,calc(100% - 32px));margin:auto;position:relative}
+header{height:74px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.logo{font-weight:900;letter-spacing:.16em}.logo span{color:var(--purple)}
+.pill{font-size:11px;color:#d9c2ff;border:1px solid #67468c;border-radius:99px;padding:8px 11px;letter-spacing:.12em}
+.hero{padding:90px 0 78px;min-height:480px;display:flex;flex-direction:column;justify-content:center}
+.kicker{font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:#c39bff}
+h1{font-size:clamp(48px,10vw,88px);line-height:.96;letter-spacing:-.06em;margin:20px 0;max-width:760px}
+h1 span{display:block;color:#b783ff;text-shadow:0 0 35px #9b5cff55}
+.lead{max-width:590px;color:var(--muted);font-size:16px;line-height:1.8}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 18px;border-radius:9px;border:1px solid #60417e;color:#fff;font-size:12px;font-weight:800;letter-spacing:.08em;background:#171020}
+.btn.primary{background:linear-gradient(120deg,#9252dc,#5d2b9c);border-color:transparent;box-shadow:0 8px 28px #7136b944}
+section{padding:54px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(28px,5vw,42px);margin:12px 0}
+.copy{max-width:680px;color:var(--muted);line-height:1.8}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:25px}
+.card{background:linear-gradient(145deg,#1d142a,#100c17);border:1px solid var(--line);border-radius:13px;padding:22px;min-height:145px}
+.card b{color:#c39bff;font-size:11px;letter-spacing:.15em}.card h3{margin:16px 0 8px}.card p{margin:0;color:var(--muted);font-size:13px;line-height:1.65}
+.contact{padding:25px;border:1px solid var(--line);border-radius:14px;background:#171020aa}
+.small{font-size:11px;line-height:1.7;color:#82768f;margin-top:18px}
+footer{padding:25px 0 36px;color:#887e95;font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:650px){.hero{padding:75px 0 65px;min-height:430px}.cards{grid-template-columns:1fr}header{height:65px}.pill{font-size:9px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><a class="logo" href="#top">MRAMOR<span>SHOP</span></a><span class="pill">TELEGRAM MINI APP</span></header>
+<main id="top">
+<div class="hero">
+<div class="kicker">Информационная страница проекта</div>
+<h1>ТЁМНАЯ ЭСТЕТИКА.<span>ЧИСТЫЙ СТИЛЬ.</span></h1>
+<p class="lead">MramorShop — минималистичная информационная площадка с выразительной визуальной идентичностью в эстетике чёрного мрамора и фиолетового света.</p>
+<div class="actions"><a class="btn primary" href="#about">О ПРОЕКТЕ</a><a class="btn" href="#contacts">КОНТАКТЫ</a></div>
+</div>
+<section id="about"><div class="kicker">01 / О проекте</div><h2>MramorShop</h2><p class="copy">Строгая визуальная система, понятная навигация и справочная информация. Страница предназначена для знакомства с проектом и связи по общим вопросам.</p></section>
+<section id="info"><div class="kicker">02 / Информация</div><h2>Всё по делу</h2><div class="cards">
+<article class="card"><b>01</b><h3>О проекте</h3><p>Общие сведения и информация о проекте MramorShop.</p></article>
+<article class="card"><b>02</b><h3>Обновления</h3><p>Информационные сообщения и новости о работе проекта.</p></article>
+<article class="card"><b>03</b><h3>Обратная связь</h3><p>Канал для общих вопросов и обращений.</p></article>
+</div></section>
+<section id="contacts"><div class="kicker">03 / Контакты</div><div class="contact"><h2>Связаться с нами</h2><p class="copy">Контактные данные будут добавлены после подтверждения официального канала связи.</p></div><p class="small">Информационный сайт. Не содержит каталога, рекламы, описаний или предложений о приобретении электронных систем доставки никотина, жидкостей и комплектующих.</p></section>
+</main>
+<footer><span>© <span id="year"></span> MRAMORSHOP</span><span>BLACK MARBLE · PURPLE LIGHT</span></footer>
+</div>
+<script>
+document.getElementById('year').textContent=new Date().getFullYear();
+if(window.Telegram&&window.Telegram.WebApp){const tg=window.Telegram.WebApp;tg.ready();tg.expand();try{tg.setHeaderColor('#09070f');tg.setBackgroundColor('#09070f')}catch(e){}}
+</script>
+</body></html>
