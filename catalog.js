@@ -1,0 +1,76 @@
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const grid = $("catalogGrid");
+  if (!grid) return;
+  const configReady = window.MRAMOR_SUPABASE_URL && window.MRAMOR_SUPABASE_ANON_KEY &&
+    !window.MRAMOR_SUPABASE_URL.includes("ВСТАВЬ") && !window.MRAMOR_SUPABASE_ANON_KEY.includes("ВСТАВЬ");
+  let client = null, products = [], isAdmin = false;
+  const money = (v) => new Intl.NumberFormat("ru-RU", {maximumFractionDigits:2}).format(Number(v)) + " ₽";
+  const safe = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function render() {
+    const q = ($("catalogSearch").value || "").trim().toLowerCase();
+    const category = $("catalogCategory").value;
+    const list = products.filter(p => (!category || p.category === category) &&
+      [p.name,p.category,p.description].join(" ").toLowerCase().includes(q));
+    grid.innerHTML = list.length ? list.map(p => `<article class="product-card">
+      ${p.image_url ? `<img src="${safe(p.image_url)}" alt="${safe(p.name)}" loading="lazy">` : '<div style="height:190px;display:grid;place-items:center;color:#8f79a6">MRAMORSHOP</div>'}
+      <div class="product-body"><div class="product-category">${safe(p.category)}</div><h3>${safe(p.name)}</h3>
+      <p class="product-description">${safe(p.description || "")}</p><div class="product-price">${money(p.price)}</div></div></article>`).join("") :
+      '<div class="catalog-empty">Пока нет опубликованных товаров.</div>';
+    const cats = [...new Set(products.map(p=>p.category).filter(Boolean))].sort();
+    const select = $("catalogCategory"), old = select.value;
+    select.innerHTML = '<option value="">Все категории</option>' + cats.map(c=>`<option value="${safe(c)}">${safe(c)}</option>`).join("");
+    select.value = cats.includes(old) ? old : "";
+  }
+  async function load() {
+    if (!configReady || !window.supabase) {
+      grid.innerHTML = '<div class="catalog-empty">Каталог подготовлен. Для подключения общей базы данных нужно создать проект Supabase и добавить его URL и публичный ключ в файл <b>supabase-config.js</b>. Инструкция находится в README.</div>';
+      return;
+    }
+    client = window.supabase.createClient(window.MRAMOR_SUPABASE_URL, window.MRAMOR_SUPABASE_ANON_KEY);
+    const {data,error} = await client.from("products").select("*").eq("is_published",true).order("created_at",{ascending:false});
+    if (error) { grid.textContent = "Не удалось загрузить каталог. Проверьте настройки базы данных."; console.error(error); return; }
+    products = data || []; render();
+  }
+  $("catalogSearch").addEventListener("input",render);
+  $("catalogCategory").addEventListener("change",render);
+  $("adminOpen").addEventListener("click",()=>{$("adminPanel").hidden=false;$("adminPanel").scrollIntoView({behavior:"smooth",block:"start"});});
+  $("adminClose").addEventListener("click",()=>{$("adminPanel").hidden=true;});
+  function message(t){$("adminMessage").textContent=t;}
+  $("adminLogin").addEventListener("submit",async e=>{
+    e.preventDefault();
+    if(!client){message("Сначала подключите Supabase.");return;}
+    const {error}=await client.auth.signInWithPassword({email:$("adminEmail").value,password:$("adminPassword").value});
+    if(error){message("Не удалось войти. Проверьте email и пароль.");return;}
+    const {data:session}=await client.auth.getSession();
+    const {data:admin,error:adminError}=await client.from("admins").select("user_id").eq("user_id",session.session.user.id).maybeSingle();
+    if(adminError || !admin){await client.auth.signOut();message("У этой учётной записи нет прав администратора.");return;}
+    isAdmin=true;$("adminLogin").hidden=true;$("productEditor").hidden=false;message("Вход выполнен.");await loadAdmin();
+  });
+  async function loadAdmin(){
+    const {data,error}=await client.from("products").select("*").order("created_at",{ascending:false});
+    if(error){message("Ошибка чтения списка товаров.");return;}
+    $("adminProducts").innerHTML=(data||[]).map(p=>`<div class="admin-product-row"><span>${safe(p.name)} · ${money(p.price)}</span><span><button data-edit="${p.id}">Изменить</button> <button data-delete="${p.id}">Удалить</button></span></div>`).join("") || "Товаров пока нет.";
+    $("adminProducts").querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>{const p=data.find(x=>x.id===b.dataset.edit);$("productId").value=p.id;$("productName").value=p.name;$("productCategory").value=p.category;$("productPrice").value=p.price;$("productDescription").value=p.description||"";}));
+    $("adminProducts").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",async()=>{if(!confirm("Удалить товар?"))return;const {error}=await client.from("products").delete().eq("id",b.dataset.delete);if(error)message("Не удалось удалить товар.");else{message("Товар удалён.");await refresh();await loadAdmin();}}));
+  }
+  async function refresh(){const {data,error}=await client.from("products").select("*").eq("is_published",true).order("created_at",{ascending:false});if(!error){products=data||[];render();}}
+  $("productForm").addEventListener("submit",async e=>{
+    e.preventDefault();if(!isAdmin)return;
+    const id=$("productId").value, file=$("productImage").files[0];let image_url=null;
+    if(file){if(!file.type.startsWith("image/")||file.size>5*1024*1024){message("Выберите изображение до 5 МБ.");return;}
+      const path=crypto.randomUUID()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+      const {error:uploadError}=await client.storage.from("product-images").upload(path,file,{upsert:false});
+      if(uploadError){message("Не удалось загрузить фотографию.");return;}
+      const {data:urlData}=client.storage.from("product-images").getPublicUrl(path);image_url=urlData.publicUrl;
+    }
+    const row={name:$("productName").value.trim(),category:$("productCategory").value.trim(),price:Number($("productPrice").value),description:$("productDescription").value.trim(),is_published:true};
+    if(image_url)row.image_url=image_url;
+    const result=id?await client.from("products").update(row).eq("id",id):await client.from("products").insert(row);
+    if(result.error){message("Не удалось сохранить товар. Проверьте настройки Supabase.");return;}
+    $("productForm").reset();$("productId").value="";message("Товар сохранён.");await refresh();await loadAdmin();
+  });
+  $("productReset").addEventListener("click",()=>{$("productForm").reset();$("productId").value="";});
+  $("adminLogout").addEventListener("click",async()=>{await client.auth.signOut();isAdmin=false;$("productEditor").hidden=true;$("adminLogin").hidden=false;message("Вы вышли из панели.");});
+  load();
+})();
