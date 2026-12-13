@@ -205,6 +205,27 @@ header:before{
 .product-price{color:#ead7a4}
 @media(prefers-reduced-motion:reduce){body:after{animation:none}}
 
+
+
+/* Small Santa hat on the MramorShop wordmark */
+.logo{position:relative;display:inline-block}
+.logo:before{
+  content:"";position:absolute;z-index:2;left:3px;top:-13px;
+  width:24px;height:19px;
+  background:linear-gradient(to bottom,#d94355 0 73%,#fff2e8 74% 100%);
+  clip-path:polygon(0 100%,100% 100%,73% 0);
+  transform:rotate(-13deg);
+  filter:drop-shadow(0 2px 3px #0008);
+  pointer-events:none;
+}
+.logo:after{
+  content:"";position:absolute;z-index:3;left:18px;top:-16px;
+  width:7px;height:7px;border-radius:50%;
+  background:#fff8ee;box-shadow:0 0 7px #fff8eeaa;
+  pointer-events:none;
+}
+@media(max-width:650px){.logo:before{top:-11px;left:2px;width:21px;height:17px}.logo:after{top:-14px;left:16px;width:6px;height:6px}}
+
 </style>
 </head>
 <body>
@@ -229,7 +250,7 @@ header:before{
 </main>
 <footer><span>© <span id="year"></span> MRAMORSHOP</span><span>BLACK MARBLE · PURPLE LIGHT</span></footer>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="catalog.js?v=20261213-12"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="catalog.js?v=20261213-13"></script><script>
 document.getElementById('year').textContent=new Date().getFullYear();
 const intro=document.getElementById('introScreen');
 const enterIntro=()=>{if(!intro)return;intro.classList.add('is-leaving');window.setTimeout(()=>intro.remove(),750);};
