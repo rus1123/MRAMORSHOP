@@ -85,3 +85,36 @@ grant select, insert, update, delete on table public.site_content to authenticat
 grant usage on schema storage to anon, authenticated;
 grant select on table storage.objects to anon, authenticated;
 grant insert, update, delete on table storage.objects to authenticated;
+
+-- Предзаказы: покупатель отправляет заявку без онлайн-оплаты.
+create table if not exists public.preorders (
+ id uuid primary key default gen_random_uuid(),
+ customer_name text not null check (char_length(customer_name) between 1 and 100),
+ phone text not null check (char_length(phone) between 3 and 40),
+ fulfillment text not null check (fulfillment in ('delivery','pickup')),
+ address text not null default '' check (char_length(address) <= 500),
+ time_type text not null default 'asap' check (time_type in ('asap','specific')),
+ desired_time timestamptz,
+ comment text not null default '' check (char_length(comment) <= 1000),
+ items jsonb not null check (jsonb_typeof(items) = 'array' and jsonb_array_length(items) between 1 and 50),
+ total numeric(12,2) not null check (total >= 0),
+ status text not null default 'new' check (status in ('new','processing','confirmed','cancelled')),
+ created_at timestamptz not null default now()
+);
+alter table public.preorders enable row level security;
+drop policy if exists "Visitors can submit preorders" on public.preorders;
+create policy "Visitors can submit preorders" on public.preorders for insert to anon, authenticated
+with check (
+ char_length(customer_name) between 1 and 100 and
+ char_length(phone) between 3 and 40 and
+ fulfillment in ('delivery','pickup') and
+ time_type in ('asap','specific') and
+ status = 'new' and total >= 0 and
+ jsonb_typeof(items) = 'array' and jsonb_array_length(items) between 1 and 50
+);
+drop policy if exists "Admins can read preorders" on public.preorders;
+create policy "Admins can read preorders" on public.preorders for select to authenticated using (public.is_mramor_admin());
+drop policy if exists "Admins can update preorder status" on public.preorders;
+create policy "Admins can update preorder status" on public.preorders for update to authenticated using (public.is_mramor_admin()) with check (public.is_mramor_admin());
+grant select, insert, update on table public.preorders to authenticated;
+grant insert on table public.preorders to anon;
