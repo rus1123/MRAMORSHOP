@@ -41,7 +41,7 @@
     e.preventDefault();
     if(!client){message("Сначала подключите Supabase.");return;}
     const {error}=await client.auth.signInWithPassword({email:$("adminEmail").value,password:$("adminPassword").value});
-    if(error){message("Не удалось войти. Проверьте email и пароль.");return;}
+    if(error){message("Ошибка входа: "+error.message);console.error("Supabase sign-in error:",error);return;}
     const {data:session}=await client.auth.getSession();
     const {data:admin,error:adminError}=await client.from("admins").select("user_id").eq("user_id",session.session.user.id).maybeSingle();
     if(adminError || !admin){await client.auth.signOut();message("У этой учётной записи нет прав администратора.");return;}
