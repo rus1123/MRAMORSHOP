@@ -65,7 +65,7 @@
     }
     const {data,error} = await client.from("products").select("*").eq("is_published",true).order("created_at",{ascending:false});
     if (error) { grid.textContent = "Не удалось загрузить каталог. Проверьте настройки базы данных."; console.error(error); return; }
-    products = data || []; render();
+    products = data || []; render(); await loadPublicContent();
   }
   $("catalogSearch").addEventListener("input",render);
   $("catalogCategory").addEventListener("change",render);
@@ -87,8 +87,31 @@
       console.error("Admin check failed:", adminError || admin);
       return;
     }
-    isAdmin=true;$("adminLogin").hidden=true;$("productEditor").hidden=false;message("Вход выполнен.");await loadAdmin();
+    isAdmin=true;$("adminLogin").hidden=true;$("productEditor").hidden=false;message("Вход выполнен.");await loadAdmin();await loadContentEditor();
   });
+  let siteContentRows=[];
+  async function loadPublicContent(){
+    const {data,error}=await client.from("site_content").select("key,label,value,sort_order,is_custom").order("sort_order");
+    if(error){console.warn("site_content:",error.message);return;}
+    siteContentRows=data||[];const values=new Map(siteContentRows.map(r=>[r.key,r.value]));
+    document.querySelectorAll("[data-copy]").forEach(el=>{if(values.has(el.dataset.copy))el.textContent=values.get(el.dataset.copy);});
+    const host=$("customTextBlocks");if(host){host.innerHTML="";siteContentRows.filter(r=>r.is_custom).forEach(r=>{const sec=document.createElement("section");sec.className="custom-text-block";const title=document.createElement("h2");title.textContent=r.label;const body=document.createElement("p");body.className="copy";body.textContent=r.value;sec.append(title,body);host.append(sec);});}
+  }
+  async function loadContentEditor(){
+    const {data,error}=await client.from("site_content").select("key,label,value,sort_order,is_custom").order("sort_order");
+    const host=$("siteContentEditor");if(error){host.textContent="Сначала выполните SQL для таблицы site_content в Supabase.";return;}
+    siteContentRows=data||[];host.innerHTML="";
+    siteContentRows.forEach(r=>{const box=document.createElement("div");box.className="content-edit-row";box.dataset.key=r.key;
+      const label=document.createElement("label");label.textContent=r.is_custom?"Название блока":"Надпись: "+r.label;
+      const name=document.createElement("input");name.value=r.label;name.maxLength=100;name.dataset.field="label";
+      const val=document.createElement("textarea");val.rows=3;val.maxLength=2000;val.value=r.value;val.dataset.field="value";
+      box.append(label,name,val);
+      if(r.is_custom){const del=document.createElement("button");del.type="button";del.className="btn";del.textContent="УДАЛИТЬ БЛОК";del.addEventListener("click",async()=>{if(!confirm("Удалить блок?"))return;const x=await client.from("site_content").delete().eq("key",r.key);if(x.error){message(x.error.message);return;}await loadContentEditor();await loadPublicContent();});box.append(del);}
+      host.append(box);
+    });
+  }
+  $("addTextBlock").addEventListener("click",async()=>{if(!isAdmin)return;const {error}=await client.from("site_content").insert({key:"custom-"+crypto.randomUUID(),label:"Новый текстовый блок",value:"Введите текст здесь.",sort_order:100,is_custom:true});if(error){message(error.message);return;}await loadContentEditor();});
+  $("saveSiteContent").addEventListener("click",async()=>{if(!isAdmin)return;const rows=[...$("siteContentEditor").querySelectorAll(".content-edit-row")].map((el,i)=>({key:el.dataset.key,label:el.querySelector('[data-field="label"]').value.trim()||"Текстовый блок",value:el.querySelector('[data-field="value"]').value.trim(),sort_order:i,is_custom:siteContentRows.find(r=>r.key===el.dataset.key)?.is_custom||false}));const {error}=await client.from("site_content").upsert(rows,{onConflict:"key"});if(error){message(error.message);return;}message("Тексты сохранены.");await loadContentEditor();await loadPublicContent();});
   async function loadAdmin(){
     const {data,error}=await client.from("products").select("*").order("created_at",{ascending:false});
     if(error){message("Ошибка чтения списка товаров.");return;}
