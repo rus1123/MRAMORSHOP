@@ -63,9 +63,12 @@
       const {data:recoverySession} = await client.auth.getSession();
       if (recoverySession && recoverySession.session) showPasswordReset();
     }
+    // Загружаем тексты отдельно от каталога: ошибка таблицы products
+    // не должна мешать показу сохранённого содержимого страницы.
+    await loadPublicContent();
     const {data,error} = await client.from("products").select("*").eq("is_published",true).order("created_at",{ascending:false});
     if (error) { grid.textContent = "Не удалось загрузить каталог. Проверьте настройки базы данных."; console.error(error); return; }
-    products = data || []; render(); await loadPublicContent();
+    products = data || []; render();
   }
   $("catalogSearch").addEventListener("input",render);
   $("catalogCategory").addEventListener("change",render);
