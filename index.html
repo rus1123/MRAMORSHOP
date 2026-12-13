@@ -165,41 +165,6 @@ input,select,textarea{font-size:16px}
 
 
 
-/* Subtle disco-ball shimmer: animate controls and light reflections only */
-.btn,.admin-product-row button,.intro-enter{
-  background-size:8px 8px,8px 8px,220% 220%!important;
-  animation:disco-button-shift 7s ease-in-out infinite,disco-button-glow 3.8s ease-in-out infinite;
-}
-.btn:nth-of-type(2n),.admin-product-row button:nth-child(2n){animation-delay:-2.1s,-1.2s}
-@keyframes disco-button-shift{
-  0%,100%{background-position:0 0,0 0,0% 50%}
-  50%{background-position:8px 8px,-8px -8px,100% 50%}
-}
-@keyframes disco-button-glow{
-  0%,100%{filter:brightness(1);box-shadow:inset 0 0 0 1px #ffffff18,0 0 0 2px #09070f,0 0 0 3px #684b7a,0 7px 18px #0008}
-  50%{filter:brightness(1.18);box-shadow:inset 0 0 0 1px #ffffff38,0 0 0 2px #09070f,0 0 0 3px #e58bb8,0 0 20px #d66aa866}
-}
-/* Tiny colored reflections drift across the mosaic like a rotating disco ball. */
-.product-media:after{
-  opacity:.5;
-  background-image:
-    radial-gradient(circle at 20% 30%,#ffffffb0 0 1px,transparent 3px),
-    radial-gradient(circle at 70% 65%,var(--tile-accent) 0 2px,transparent 9px),
-    radial-gradient(circle at 42% 78%,#b9a2ff99 0 1px,transparent 7px),
-    repeating-linear-gradient(0deg,transparent 0 7px,#08070d99 7px 8px),
-    repeating-linear-gradient(90deg,transparent 0 7px,#08070d99 7px 8px);
-  background-size:37px 37px,61px 61px,47px 47px,8px 8px,8px 8px;
-  animation:disco-reflections 8s linear infinite;
-}
-@keyframes disco-reflections{
-  0%{background-position:0 0,0 0,0 0,0 0,0 0;opacity:.28}
-  50%{background-position:37px 19px,-30px 31px,24px -20px,0 8px,8px 0;opacity:.58}
-  100%{background-position:74px 37px,-61px 61px,47px -47px,8px 8px,8px 8px;opacity:.28}
-}
-@media(prefers-reduced-motion:reduce){
-  .btn,.admin-product-row button,.intro-enter,.product-media:after{animation:none!important}
-}
-
 </style>
 </head>
 <body>
@@ -224,7 +189,7 @@ input,select,textarea{font-size:16px}
 </main>
 <footer><span>© <span id="year"></span> MRAMORSHOP</span><span>BLACK MARBLE · PURPLE LIGHT</span></footer>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="catalog.js?v=20261213-10"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="catalog.js?v=20261213-11"></script><script>
 document.getElementById('year').textContent=new Date().getFullYear();
 const intro=document.getElementById('introScreen');
 const enterIntro=()=>{if(!intro)return;intro.classList.add('is-leaving');window.setTimeout(()=>intro.remove(),750);};
