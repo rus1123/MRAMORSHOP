@@ -241,22 +241,6 @@ h1 span[data-copy="hero-highlight"]{
 }
 
 
-/* Snow resting only on the MramorShop headline */
-.hero h1 span{position:relative;isolation:isolate}
-.hero h1 span:after{
-  content:"";position:absolute;z-index:2;left:1%;top:-5px;
-  width:98%;height:10px;pointer-events:none;
-  background:
-    radial-gradient(ellipse at 8% 70%,#fff 0 4px,transparent 5px),
-    radial-gradient(ellipse at 24% 55%,#f8fcff 0 5px,transparent 6px),
-    radial-gradient(ellipse at 43% 72%,#fff 0 4px,transparent 5px),
-    radial-gradient(ellipse at 62% 48%,#f4faff 0 5px,transparent 6px),
-    radial-gradient(ellipse at 82% 65%,#fff 0 4px,transparent 5px),
-    linear-gradient(180deg,#ffffff 0 2px,#e6f3ff 3px 5px,transparent 6px);
-  filter:drop-shadow(0 2px 2px #c9e8ff88);
-  clip-path:polygon(0 30%,8% 15%,16% 35%,24% 10%,34% 30%,43% 18%,52% 32%,62% 8%,72% 30%,82% 12%,91% 30%,100% 15%,100% 100%,0 100%);
-}
-@media(max-width:650px){.hero h1 span:after{top:-4px;height:8px}}
 </style>
 </head>
 <body>
@@ -281,7 +265,7 @@ h1 span[data-copy="hero-highlight"]{
 </main>
 <footer><span>© <span id="year"></span> MRAMORSHOP</span><span>BLACK MARBLE · PURPLE LIGHT</span></footer>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="catalog.js?v=20261213-16"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="catalog.js?v=20261213-17"></script><script>
 document.getElementById('year').textContent=new Date().getFullYear();
 const intro=document.getElementById('introScreen');
 const enterIntro=()=>{if(!intro)return;intro.classList.add('is-leaving');window.setTimeout(()=>intro.remove(),750);};
