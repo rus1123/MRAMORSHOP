@@ -12,7 +12,7 @@
     const category = $("catalogCategory").value;
     const list = products.filter(p => (!category || p.category === category) &&
       [p.name,p.category,p.description].join(" ").toLowerCase().includes(q));
-    grid.innerHTML = list.length ? list.map(p => `<article class="product-card">
+    grid.innerHTML = list.length ? list.map(p => `<article class="product-card" data-product-id="${safe(p.id)}" tabindex="0" role="button" aria-label="Подробнее: ${safe(p.name)}">
       ${p.image_url ? `<div class="product-media"><img src="${safe(p.image_url)}" alt="${safe(p.name)}" loading="lazy"></div>` : '<div class="product-media product-media-empty"><span>MRAMORSHOP</span></div>'}
       <div class="product-body"><div class="product-category">${safe(p.category)}</div><h3>${safe(p.name)}</h3>
       <p class="product-description">${safe(p.description || "")}</p><div class="product-price">${money(p.price)}</div></div></article>`).join("") :
@@ -22,6 +22,52 @@
     select.innerHTML = '<option value="">Все категории</option>' + cats.map(c=>`<option value="${safe(c)}">${safe(c)}</option>`).join("");
     select.value = cats.includes(old) ? old : "";
   }
+  function openProduct(p) {
+    let modal = $("productDetailModal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "productDetailModal";
+      modal.className = "product-detail-modal";
+      modal.hidden = true;
+      modal.innerHTML = '<div class="product-detail-backdrop" data-detail-close></div><div class="product-detail-box" role="dialog" aria-modal="true" aria-labelledby="productDetailTitle"><button class="product-detail-close" type="button" aria-label="Закрыть" data-detail-close>×</button><div class="product-detail-image-wrap" id="productDetailImageWrap"></div><div class="product-detail-content"><div class="product-category" id="productDetailCategory"></div><h2 id="productDetailTitle"></h2><p id="productDetailDescription"></p><div class="product-price" id="productDetailPrice"></div></div></div>';
+      document.body.appendChild(modal);
+      modal.addEventListener("click", e => { if (e.target.closest("[data-detail-close]")) closeProduct(); });
+      document.addEventListener("keydown", e => { if (e.key === "Escape") closeProduct(); });
+    }
+    const imageWrap = $("productDetailImageWrap");
+    imageWrap.innerHTML = "";
+    if (p.image_url) {
+      const img = document.createElement("img");
+      img.src = p.image_url; img.alt = p.name; img.loading = "eager";
+      imageWrap.appendChild(img);
+    } else {
+      const placeholder = document.createElement("div");
+      placeholder.className = "product-detail-placeholder";
+      placeholder.textContent = "MRAMORSHOP";
+      imageWrap.appendChild(placeholder);
+    }
+    $("productDetailCategory").textContent = p.category || "";
+    $("productDetailTitle").textContent = p.name || "";
+    $("productDetailDescription").textContent = p.description || "Описание пока не добавлено.";
+    $("productDetailPrice").textContent = money(p.price);
+    modal.hidden = false;
+    document.body.classList.add("product-detail-open");
+    modal.querySelector(".product-detail-close").focus();
+  }
+  function closeProduct() {
+    const modal = $("productDetailModal");
+    if (modal) modal.hidden = true;
+    document.body.classList.remove("product-detail-open");
+  }
+  grid.addEventListener("click", e => {
+    const card = e.target.closest("[data-product-id]");
+    if (card) { const p = products.find(x => String(x.id) === card.dataset.productId); if (p) openProduct(p); }
+  });
+  grid.addEventListener("keydown", e => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-product-id]")) {
+      e.preventDefault(); const p = products.find(x => String(x.id) === e.target.dataset.productId); if (p) openProduct(p);
+    }
+  });
   async function load() {
     if (!configReady || !window.supabase) {
       grid.innerHTML = '<div class="catalog-empty">Каталог подготовлен. Для подключения общей базы данных нужно создать проект Supabase и добавить его URL и публичный ключ в файл <b>supabase-config.js</b>. Инструкция находится в README.</div>';
