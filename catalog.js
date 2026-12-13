@@ -28,32 +28,41 @@
       return;
     }
     client = window.supabase.createClient(window.MRAMOR_SUPABASE_URL, window.MRAMOR_SUPABASE_ANON_KEY);
-    client.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY") {
-        $("adminLogin").hidden = true;
-        $("productEditor").hidden = true;
-        let reset = $("passwordResetForm");
-        if (!reset) {
-          reset = document.createElement("form");
-          reset.id = "passwordResetForm";
-          reset.className = "admin-form";
-          reset.innerHTML = '<h3>Установка нового пароля</h3><label>Новый пароль<input id="newAdminPassword" type="password" minlength="8" autocomplete="new-password" required></label><button class="btn primary" type="submit">СОХРАНИТЬ НОВЫЙ ПАРОЛЬ</button>';
-          $("adminPanel").appendChild(reset);
-          reset.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const password = $("newAdminPassword").value;
-            const {error} = await client.auth.updateUser({password});
-            if (error) { message("Не удалось изменить пароль: " + error.message); return; }
-            await client.auth.signOut();
-            reset.remove();
-            $("adminLogin").hidden = false;
-            message("Пароль изменён. Теперь войдите с новым паролем.");
-          });
-        }
-        $("adminPanel").hidden = false;
-        message("Перейдите по ссылке из письма и задайте новый пароль.");
+    function showPasswordReset() {
+      $("adminPanel").hidden = false;
+      $("adminLogin").hidden = true;
+      $("productEditor").hidden = true;
+      let reset = $("passwordResetForm");
+      if (!reset) {
+        reset = document.createElement("form");
+        reset.id = "passwordResetForm";
+        reset.className = "admin-form";
+        reset.innerHTML = '<h3>Установка нового пароля</h3><label>Новый пароль<input id="newAdminPassword" type="password" minlength="8" autocomplete="new-password" required></label><button class="btn primary" type="submit">СОХРАНИТЬ НОВЫЙ ПАРОЛЬ</button>';
+        $("adminPanel").appendChild(reset);
+        reset.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const password = $("newAdminPassword").value;
+          const {error} = await client.auth.updateUser({password});
+          if (error) { message("Не удалось изменить пароль: " + error.message); return; }
+          reset.remove();
+          await client.auth.signOut();
+          $("adminLogin").hidden = false;
+          message("Пароль изменён. Теперь войдите с новым паролем.");
+          history.replaceState(null, document.title, location.pathname + location.search);
+        });
       }
+      message("Введите новый пароль и сохраните его.");
+      $("adminPanel").scrollIntoView({behavior:"smooth",block:"start"});
+    }
+    client.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") showPasswordReset();
     });
+    const recoveryInUrl = /type=recovery/.test(location.hash) ||
+      new URLSearchParams(location.search).get("type") === "recovery";
+    if (recoveryInUrl) {
+      const {data:recoverySession} = await client.auth.getSession();
+      if (recoverySession && recoverySession.session) showPasswordReset();
+    }
     const {data,error} = await client.from("products").select("*").eq("is_published",true).order("created_at",{ascending:false});
     if (error) { grid.textContent = "Не удалось загрузить каталог. Проверьте настройки базы данных."; console.error(error); return; }
     products = data || []; render();
