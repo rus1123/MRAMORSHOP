@@ -74,7 +74,7 @@
   $("catalogCategory").addEventListener("change",render);
   $("adminOpen").addEventListener("click",()=>{$("adminPanel").hidden=false;$("adminPanel").scrollIntoView({behavior:"smooth",block:"start"});});
   $("adminClose").addEventListener("click",()=>{$("adminPanel").hidden=true;});
-  function message(t){$("adminMessage").textContent=t;}
+  function message(t){const loginMessage=$("adminMessage"),productMessage=$("productMessage");if(loginMessage)loginMessage.textContent=t;if(productMessage)productMessage.textContent=t;}
   $("adminLogin").addEventListener("submit",async e=>{
     e.preventDefault();
     if(!client){message("Сначала подключите Supabase.");return;}
@@ -131,19 +131,33 @@
   }
   async function refresh(){const {data,error}=await client.from("products").select("*").eq("is_published",true).order("created_at",{ascending:false});if(!error){products=data||[];render();}}
   $("productForm").addEventListener("submit",async e=>{
-    e.preventDefault();if(!isAdmin)return;
-    const id=$("productId").value, file=$("productImage").files[0];let image_url=null;
-    if(file){if(!file.type.startsWith("image/")||file.size>5*1024*1024){message("Выберите изображение до 5 МБ.");return;}
-      const path=crypto.randomUUID()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-      const {error:uploadError}=await client.storage.from("product-images").upload(path,file,{upsert:false});
-      if(uploadError){message("Не удалось загрузить фотографию.");return;}
-      const {data:urlData}=client.storage.from("product-images").getPublicUrl(path);image_url=urlData.publicUrl;
+    e.preventDefault();
+    if(!isAdmin){message("Сначала войдите в панель администратора.");return;}
+    const form=e.currentTarget,saveButton=form.querySelector('button[type="submit"]');
+    if(!form.reportValidity())return;
+    saveButton.disabled=true;saveButton.textContent="СОХРАНЕНИЕ...";
+    message("Сохраняем товар...");
+    try{
+      const id=$("productId").value,file=$("productImage").files[0];let image_url=null;
+      if(file){
+        if(!file.type.startsWith("image/")||file.size>5*1024*1024){message("Выберите изображение до 5 МБ.");return;}
+        const path=crypto.randomUUID()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+        const {error:uploadError}=await client.storage.from("product-images").upload(path,file,{upsert:false});
+        if(uploadError)throw new Error("Ошибка загрузки фотографии: "+uploadError.message);
+        const {data:urlData}=client.storage.from("product-images").getPublicUrl(path);image_url=urlData.publicUrl;
+      }
+      const row={name:$("productName").value.trim(),category:$("productCategory").value.trim(),price:Number($("productPrice").value),description:$("productDescription").value.trim(),is_published:true};
+      if(image_url)row.image_url=image_url;
+      const result=id?await client.from("products").update(row).eq("id",id):await client.from("products").insert(row);
+      if(result.error)throw new Error("Ошибка сохранения товара: "+result.error.message);
+      form.reset();$("productId").value="";message("Товар успешно опубликован.");
+      await refresh();await loadAdmin();
+    }catch(error){
+      console.error("Product save failed:",error);
+      message(error.message||"Не удалось сохранить товар. Проверьте подключение и настройки Supabase.");
+    }finally{
+      saveButton.disabled=false;saveButton.textContent="СОХРАНИТЬ ТОВАР";
     }
-    const row={name:$("productName").value.trim(),category:$("productCategory").value.trim(),price:Number($("productPrice").value),description:$("productDescription").value.trim(),is_published:true};
-    if(image_url)row.image_url=image_url;
-    const result=id?await client.from("products").update(row).eq("id",id):await client.from("products").insert(row);
-    if(result.error){message("Не удалось сохранить товар. Проверьте настройки Supabase.");return;}
-    $("productForm").reset();$("productId").value="";message("Товар сохранён.");await refresh();await loadAdmin();
   });
   $("productReset").addEventListener("click",()=>{$("productForm").reset();$("productId").value="";});
   $("adminLogout").addEventListener("click",async()=>{await client.auth.signOut();isAdmin=false;$("productEditor").hidden=true;$("adminLogin").hidden=false;message("Вы вышли из панели.");});
