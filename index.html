@@ -88,9 +88,29 @@ input,select,textarea{font-size:16px}
 }
 /* Скрываем редактируемые надписи до загрузки актуального текста из Supabase. */
 .content-loading [data-copy]{visibility:hidden}
+
+/* MramorShop welcome intro */
+.intro-screen{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;padding:24px;background:radial-gradient(ellipse at 50% 42%,#392052 0,transparent 34%),radial-gradient(ellipse at 18% 82%,#21132f 0,transparent 42%),linear-gradient(145deg,#08070c,#100b18 60%,#08070d);opacity:1;visibility:visible;transition:opacity .7s ease,visibility .7s ease}
+.intro-screen:before,.intro-screen:after{content:"";position:absolute;inset:-30%;pointer-events:none;border:1px solid #b783ff18;transform:rotate(-28deg);animation:intro-marble 12s linear infinite}
+.intro-screen:after{inset:-45%;border-color:#b783ff12;transform:rotate(24deg);animation-duration:18s}
+.intro-inner{position:relative;z-index:1;text-align:center;max-width:680px;animation:intro-rise 1s ease both}
+.intro-mark{font-size:clamp(35px,9vw,66px);font-weight:950;letter-spacing:.18em;text-indent:.18em;color:#fff;text-shadow:0 0 34px #a56cff55}
+.intro-mark span{color:#b783ff}
+.intro-line{width:0;height:2px;margin:24px auto;background:linear-gradient(90deg,transparent,#b783ff,transparent);animation:intro-line 1.2s .35s ease forwards}
+.intro-caption{color:#d2c3e3;font-size:11px;letter-spacing:.28em;text-transform:uppercase;opacity:0;animation:intro-caption .8s .8s ease forwards}
+.intro-enter{margin-top:38px;min-height:48px;padding:0 25px;border:1px solid #9a68c8;border-radius:8px;background:linear-gradient(120deg,#9252dc,#5d2b9c);color:white;font:800 11px/1 Inter,system-ui,sans-serif;letter-spacing:.13em;cursor:pointer;box-shadow:0 8px 30px #7136b944;opacity:0;animation:intro-caption .7s 1.1s ease forwards}
+.intro-enter:active{transform:translateY(2px)}
+.intro-screen.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+@keyframes intro-rise{from{opacity:0;transform:translateY(18px);filter:blur(8px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes intro-line{to{width:min(280px,65vw)}}
+@keyframes intro-caption{to{opacity:1}}
+@keyframes intro-marble{to{transform:rotate(332deg) translateX(2%)}}
+@media(prefers-reduced-motion:reduce){.intro-screen:before,.intro-screen:after,.intro-inner,.intro-line,.intro-caption,.intro-enter{animation:none;opacity:1;transform:none;filter:none}.intro-line{width:min(280px,65vw)}}
+
 </style>
 </head>
 <body>
+<div class="intro-screen" id="introScreen" role="dialog" aria-label="Добро пожаловать в MramorShop"><div class="intro-inner"><div class="intro-mark">MRAMOR<span>SHOP</span></div><div class="intro-line"></div><div class="intro-caption">ТЁМНАЯ ЭСТЕТИКА · ЧИСТЫЙ СТИЛЬ</div><button class="intro-enter" id="introEnter" type="button">ВОЙТИ НА САЙТ</button></div></div>
 <div class="wrap">
 <header><a class="logo" href="#top">MRAMOR<span>SHOP</span></a><span class="pill">TELEGRAM MINI APP</span></header>
 <main id="top">
@@ -111,8 +131,11 @@ input,select,textarea{font-size:16px}
 </main>
 <footer><span>© <span id="year"></span> MRAMORSHOP</span><span>BLACK MARBLE · PURPLE LIGHT</span></footer>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="catalog.js?v=20261213-5"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="catalog.js?v=20261213-6"></script><script>
 document.getElementById('year').textContent=new Date().getFullYear();
+const intro=document.getElementById('introScreen');
+const enterIntro=()=>{if(!intro)return;intro.classList.add('is-leaving');window.setTimeout(()=>intro.remove(),750);};
+document.getElementById('introEnter')?.addEventListener('click',enterIntro);
 if(window.Telegram&&window.Telegram.WebApp){const tg=window.Telegram.WebApp;tg.ready();tg.expand();try{tg.setHeaderColor('#09070f');tg.setBackgroundColor('#09070f')}catch(e){}}
 </script>
 </body></html>
