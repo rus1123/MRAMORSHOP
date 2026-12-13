@@ -78,8 +78,15 @@
     const {error}=await client.auth.signInWithPassword({email:$("adminEmail").value,password:$("adminPassword").value});
     if(error){message("Ошибка входа: "+error.message);console.error("Supabase sign-in error:",error);return;}
     const {data:session}=await client.auth.getSession();
-    const {data:admin,error:adminError}=await client.from("admins").select("user_id").eq("user_id",session.session.user.id).maybeSingle();
-    if(adminError || !admin){await client.auth.signOut();message("У этой учётной записи нет прав администратора.");return;}
+    const {data:admin,error:adminError}=await client.rpc("is_mramor_admin");
+    if(adminError || admin !== true){
+      const details = adminError ? adminError.message : "Функция проверки вернула false";
+      const email = session.session?.user?.email || "неизвестный email";
+      await client.auth.signOut();
+      message("Нет прав администратора для " + email + ": " + details);
+      console.error("Admin check failed:", adminError || admin);
+      return;
+    }
     isAdmin=true;$("adminLogin").hidden=true;$("productEditor").hidden=false;message("Вход выполнен.");await loadAdmin();
   });
   async function loadAdmin(){
