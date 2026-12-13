@@ -256,11 +256,19 @@ h1 span[data-copy="hero-highlight"]{
 .snowfall span:nth-child(9){left:66%;animation-duration:14s;animation-delay:-4s}
 .snowfall span:nth-child(10){left:74%;font-size:13px;animation-duration:18s;animation-delay:-11s}
 .snowfall span:nth-child(11){left:82%;animation-duration:15s;animation-delay:-5s}
-.snowfall span:nth-child(12){left:91%;font-size:17px;animation-duration:19s;animation-delay:-13s}
+.snowfall .snowfall span:nth-child(13){left:2%;font-size:11px;animation-duration:16s;animation-delay:-5s}
+.snowfall span:nth-child(14){left:9%;font-size:16px;animation-duration:12s;animation-delay:-11s}
+.snowfall span:nth-child(15){left:16%;font-size:13px;animation-duration:19s;animation-delay:-2s}
+.snowfall span:nth-child(16){left:23%;font-size:18px;animation-duration:14s;animation-delay:-8s}
+.snowfall span:nth-child(17){left:31%;font-size:12px;animation-duration:17s;animation-delay:-14s}
+.snowfall span:nth-child(18){left:38%;font-size:15px;animation-duration:13s;animation-delay:-4s}
+.snowfall span:nth-child(19){left:46%;font-size:10px;animation-duration:20s;animation-delay:-9s}
+.snowfall span:nth-child(20){left:54%;font-size:17px;animation-duration:15s;animation-delay:-1s}
+.snowfall span:nth-child(21){left:61%;font-size:13px;animation-duration:18s;animation-delay:-13s}
+.snowfall span:nth-child(22){left:69%;font-size:19px;animation-duration:12s;animation-delay:-6s}
+.snowfall span:nth-child(23){left:76%;font-size:12px;animation-duration:16s;animation-delay:-16s}
+.snowfall span:nth-child(24){left:84%;font-size:16px;animation-duration:19s;animation-delay:-3s}
 @keyframes snow-drift{0%{transform:translate3d(0,-5vh,0) rotate(0deg)}50%{transform:translate3d(24px,52vh,0) rotate(180deg)}100%{transform:translate3d(-18px,110vh,0) rotate(360deg)}}
-.hero h1 span{position:relative;isolation:isolate}
-.hero h1 span:after{content:"";position:absolute;z-index:2;left:1%;right:5%;top:-5px;height:10px;pointer-events:none;background:radial-gradient(ellipse at 8% 100%,#fff 0 25%,transparent 68%),radial-gradient(ellipse at 24% 85%,#f8fdff 0 30%,transparent 70%),radial-gradient(ellipse at 43% 100%,#fff 0 28%,transparent 70%),radial-gradient(ellipse at 64% 82%,#f5fbff 0 30%,transparent 72%),radial-gradient(ellipse at 84% 100%,#fff 0 27%,transparent 70%),linear-gradient(180deg,transparent 30%,#eaf6ff 80%,#fff 100%);filter:drop-shadow(0 2px 2px #b8d9f6);opacity:.96}
-@media(prefers-reduced-motion:reduce){.snowfall{display:none}}
 </style>
 </head>
 <body>\n<div class="snowfall" aria-hidden="true"><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span></div>
@@ -285,7 +293,7 @@ h1 span[data-copy="hero-highlight"]{
 </main>
 <footer><span>© <span id="year"></span> MRAMORSHOP</span><span>BLACK MARBLE · PURPLE LIGHT</span></footer>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="catalog.js?v=20261213-18"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="catalog.js?v=20261213-19"></script><script>
 document.getElementById('year').textContent=new Date().getFullYear();
 const intro=document.getElementById('introScreen');
 const enterIntro=()=>{if(!intro)return;intro.classList.add('is-leaving');window.setTimeout(()=>intro.remove(),750);};
