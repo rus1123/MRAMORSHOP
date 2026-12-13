@@ -94,11 +94,18 @@
   });
   let siteContentRows=[];
   async function loadPublicContent(){
-    const {data,error}=await client.from("site_content").select("key,label,value,sort_order,is_custom").order("sort_order");
-    if(error){console.warn("site_content:",error.message);return;}
-    siteContentRows=data||[];const values=new Map(siteContentRows.map(r=>[r.key,r.value]));
-    document.querySelectorAll("[data-copy]").forEach(el=>{if(values.has(el.dataset.copy))el.textContent=values.get(el.dataset.copy);});
-    const host=$("customTextBlocks");if(host){host.innerHTML="";siteContentRows.filter(r=>r.is_custom).forEach(r=>{const sec=document.createElement("section");sec.className="custom-text-block";const title=document.createElement("h2");title.textContent=r.label;const body=document.createElement("p");body.className="copy";body.textContent=r.value;sec.append(title,body);host.append(sec);});}
+    try {
+      const {data,error}=await client.from("site_content").select("key,label,value,sort_order,is_custom").order("sort_order");
+      if(error){console.warn("site_content:",error.message);return;}
+      siteContentRows=data||[];const values=new Map(siteContentRows.map(r=>[r.key,r.value]));
+      document.querySelectorAll("[data-copy]").forEach(el=>{if(values.has(el.dataset.copy))el.textContent=values.get(el.dataset.copy);});
+      const host=$("customTextBlocks");if(host){host.innerHTML="";siteContentRows.filter(r=>r.is_custom).forEach(r=>{const sec=document.createElement("section");sec.className="custom-text-block";const title=document.createElement("h2");title.textContent=r.label;const body=document.createElement("p");body.className="copy";body.textContent=r.value;sec.append(title,body);host.append(sec);});}
+    } catch(error) {
+      console.warn("Не удалось загрузить тексты сайта из Supabase:",error);
+    } finally {
+      // Показываем надписи только после завершения запроса, чтобы старый текст не мигал.
+      document.documentElement.classList.remove("content-loading");
+    }
   }
   async function loadContentEditor(){
     const {data,error}=await client.from("site_content").select("key,label,value,sort_order,is_custom").order("sort_order");
