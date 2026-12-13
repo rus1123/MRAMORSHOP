@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" class="content-loading">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -86,6 +86,8 @@ input,select,textarea{font-size:16px}
   .actions{display:grid;grid-template-columns:1fr}
   .actions .btn{width:100%}
 }
+/* Скрываем редактируемые надписи до загрузки актуального текста из Supabase. */
+.content-loading [data-copy]{visibility:hidden}
 </style>
 </head>
 <body>
@@ -109,7 +111,7 @@ input,select,textarea{font-size:16px}
 </main>
 <footer><span>© <span id="year"></span> MRAMORSHOP</span><span>BLACK MARBLE · PURPLE LIGHT</span></footer>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="catalog.js?v=20261213-4"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="catalog.js?v=20261213-5"></script><script>
 document.getElementById('year').textContent=new Date().getFullYear();
 if(window.Telegram&&window.Telegram.WebApp){const tg=window.Telegram.WebApp;tg.ready();tg.expand();try{tg.setHeaderColor('#09070f');tg.setBackgroundColor('#09070f')}catch(e){}}
 </script>
