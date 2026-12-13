@@ -411,25 +411,30 @@ function startWinterMusic(){
   try{
     const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
     if(!winterAudio){
-      const ctx=new AudioCtx(),duration=18,length=Math.floor(ctx.sampleRate*duration);
+      const ctx=new AudioCtx(),beat=.34;
+      const E=659.25,F=698.46,G=783.99,C=523.25,D=587.33;
+      /* Public-domain Jingle Bells chorus, arranged as a soft bell-like instrumental. */
+      const notes=[
+        [E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1],[D,1],[E,4],
+        [F,1],[F,1],[F,1],[F,1],[F,1],[E,1],[E,1],[E,1],[E,1],[D,1],[D,1],[E,1],[D,2],[G,2],
+        [E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1],[D,1],[E,4],
+        [F,1],[F,1],[F,1],[F,1],[F,1],[E,1],[E,1],[E,1],[G,1],[G,1],[F,1],[D,1],[C,4]
+      ];
+      const duration=notes.reduce((sum,n)=>sum+n[1]*beat,0),length=Math.ceil(ctx.sampleRate*duration);
       const buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);
-      const chords=[[261.63,329.63,392.00],[220.00,261.63,329.63],[174.61,220.00,261.63],[196.00,246.94,293.66]];
-      const bells=[{t:.8,f:783.99},{t:3.1,f:659.25},{t:5.7,f:587.33},{t:8.6,f:659.25},{t:11.2,f:880},{t:14.5,f:783.99},{t:16.4,f:659.25}];
+      let cursor=0;
+      const events=notes.map(([freq,beats])=>{const e={start:cursor,end:cursor+beats*beat,freq};cursor=e.end;return e;});
       for(let i=0;i<length;i++){
-        const t=i/ctx.sampleRate,section=Math.floor(t/4.5)%4,local=(t%4.5)/4.5;
-        const fade=.5-.5*Math.cos(local*Math.PI*2);
-        const chordA=chords[section],chordB=chords[(section+1)%4];
+        const t=i/ctx.sampleRate;
         let sample=0;
-        for(let n=0;n<3;n++){
-          const f=chordA[n]*(1-fade)+chordB[n]*fade;
-          sample+=Math.sin(2*Math.PI*f*t)*.22+Math.sin(2*Math.PI*f*2*t)*.035;
+        for(const e of events){
+          if(t<e.start||t>=e.end||!e.freq)continue;
+          const age=t-e.start,remaining=e.end-t;
+          const envelope=Math.min(1,age/.018,remaining/.045)*Math.exp(-age*1.65);
+          const phase=2*Math.PI*e.freq*age;
+          sample+=(Math.sin(phase)+.22*Math.sin(phase*2)+.07*Math.sin(phase*3))*envelope*.34;
         }
-        for(const bell of bells){
-          const age=t-bell.t;
-          if(age>=0&&age<2.2)sample+=Math.sin(2*Math.PI*bell.f*age)*Math.exp(-age*2.7)*.13;
-        }
-        const swell=.78+.22*Math.sin(2*Math.PI*t/18);
-        data[i]=sample*.11*swell;
+        data[i]=sample*.13;
       }
       const source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;
       const gain=ctx.createGain();gain.gain.value=0;
