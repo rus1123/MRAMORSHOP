@@ -435,10 +435,51 @@ header:before{filter:drop-shadow(0 0 6px #d58cff99)}
 .product-detail-close{border-color:#9c65c0;background:#1a1027}
 .product-detail-placeholder{color:#d9b5ff}
 
+
+/* Non-seasonal marble and preorder interface */
+.snowfall{display:none!important}
+:root{--bg:#09070f;--panel:#151020;--line:#39264e;--purple:#a56cff;--muted:#b9aec8}
+.product-detail-box{background:linear-gradient(145deg,#241632,#100b19);border-color:#8051a7}
+.product-detail-image-wrap{background:#0b0810;border-color:#70458b}
+.product-detail-close{border-color:#9c65c0;background:#1a1027}
+.product-detail-content p{color:#d8cde4}
+.preorder-note{color:#b9aec8;font-size:13px;margin:18px 0}
+.cart-fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:4000;border:1px solid #c17bfa;background:linear-gradient(135deg,#9145c7,#4d246f);color:#fff;padding:14px 18px;font-weight:800;letter-spacing:.04em;box-shadow:0 8px 30px #0009,0 0 20px #c46bff44;cursor:pointer}
+.cart-fab[hidden]{display:none}
+.order-modal{position:fixed;inset:0;z-index:6000;display:grid;place-items:center;padding:16px}
+.order-modal[hidden]{display:none}
+.order-backdrop{position:absolute;inset:0;background:#05030be8;backdrop-filter:blur(8px)}
+.order-box{position:relative;z-index:1;width:min(760px,100%);max-height:92vh;overflow:auto;background:linear-gradient(145deg,#1d1429,#100b19);border:1px solid #70458b;padding:24px;box-shadow:0 20px 80px #000b}
+.order-box h2{margin:0 42px 22px 0}
+.order-close{position:absolute;right:12px;top:12px;width:36px;height:36px;border:1px solid #8051a7;background:#170f21;color:#fff;font-size:25px;cursor:pointer}
+.cart-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid #39264e}
+.cart-row small{display:block;color:#b9aec8;margin-top:5px}
+.cart-qty{display:flex;align-items:center;gap:9px}
+.cart-qty button{min-width:30px;height:30px;border:1px solid #70458b;background:#170f21;color:#fff;cursor:pointer}
+.order-total,.checkout-summary{font-weight:800;font-size:20px;padding:18px 0;border-top:1px solid #39264e;margin-top:12px}
+.order-actions{display:flex;flex-wrap:wrap;gap:10px}
+.preorder-form{display:grid;gap:15px}
+.preorder-form label{display:grid;gap:7px;font-size:13px;font-weight:700}
+.preorder-form input:not([type=radio]),.preorder-form textarea{width:100%;border:1px solid #39264e;border-radius:10px;background:#09070f;color:#fff;padding:13px;font:inherit}
+.preorder-form textarea{min-height:84px;resize:vertical}
+.preorder-form input:focus,.preorder-form textarea:focus{outline:1px solid #a56cff;border-color:#a56cff}
+.form-label{font-size:13px;font-weight:800;margin-bottom:-8px}
+.choice-row{display:flex;gap:10px;flex-wrap:wrap}
+.choice-row label{display:flex;align-items:center;gap:8px;flex:1;min-width:140px;padding:12px;border:1px solid #39264e;border-radius:10px;background:#151020}
+.preorder-form small{color:#b9aec8;font-weight:400}
+.preorder-form button[type=submit]{width:100%;padding:15px}
+.preorder-form [hidden]{display:none!important}
+.admin-preorders{margin-top:24px;padding-top:18px;border-top:1px solid #39264e}
+.admin-preorders h3 span{display:block;color:#b9aec8;font-size:11px;font-weight:400;margin-top:5px}
+.preorder-admin-card{padding:14px;margin:12px 0;border:1px solid #70458b;background:#100b19}
+.preorder-admin-head{display:flex;justify-content:space-between;gap:12px}
+.preorder-admin-head span,.preorder-admin-card p{color:#b9aec8;font-size:13px;overflow-wrap:anywhere}
+.preorder-admin-card label{display:flex;align-items:center;gap:10px;font-size:12px}
+.preorder-admin-card select{background:#09070f;color:#fff;border:1px solid #70458b;padding:8px}
+@media(max-width:600px){.order-box{padding:18px 14px}.cart-fab{right:10px;bottom:calc(10px + env(safe-area-inset-bottom));font-size:11px}.preorder-admin-head{display:block}}
 </style>
 </head>
 <body>
-<div class="snowfall" aria-hidden="true"><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span></div>
 <div class="intro-screen" id="introScreen" role="dialog" aria-label="Добро пожаловать в MramorShop"><div class="intro-inner"><div class="intro-mark">MRAMOR<span>SHOP</span></div><div class="intro-line"></div><div class="intro-caption">ТЁМНАЯ ЭСТЕТИКА · ЧИСТЫЙ СТИЛЬ</div><button class="intro-enter" id="introEnter" type="button">ВОЙТИ НА САЙТ</button></div></div>
 
 <div class="wrap">
@@ -450,7 +491,7 @@ header:before{filter:drop-shadow(0 0 6px #d58cff99)}
 <p class="lead" data-copy="hero-lead">MramorShop — минималистичная информационная площадка с выразительной визуальной идентичностью в эстетике чёрного мрамора и фиолетового света.</p>
 <div class="actions"><a class="btn primary" href="#catalog">ОТКРЫТЬ КАТАЛОГ</a></div>
 </div>
-<section id="catalog"><div class="kicker">01 / Каталог</div><h2>Каталог проекта</h2><div class="catalog-toolbar"><input id="catalogSearch" type="search" placeholder="Поиск по каталогу" aria-label="Поиск по каталогу"><select id="catalogCategory" aria-label="Категория"><option value="">Все категории</option></select></div><div id="catalogGrid" class="catalog-grid"><div class="catalog-empty">Каталог загружается…</div></div></section>
+<section id="catalog"><div class="kicker">01 / Каталог</div><h2>Каталог проекта</h2><div class="catalog-toolbar"><input id="catalogSearch" type="search" placeholder="Поиск по каталогу" aria-label="Поиск по каталогу"><select id="catalogCategory" aria-label="Категория"><option value="">Все категории</option></select></div><div id="catalogGrid" class="catalog-grid"><div class="catalog-empty">Каталог загружается…</div></div><p class="preorder-note">Все товары доступны для предварительного заказа. Оплата на сайте не производится.</p></section>
 
 
 
@@ -458,7 +499,7 @@ header:before{filter:drop-shadow(0 0 6px #d58cff99)}
 <div class="admin-entry"><button class="btn" id="adminOpen" type="button">АДМИН-ПАНЕЛЬ</button></div><div id="adminPanel" class="admin-panel" hidden><div class="admin-head"><h3>Управление каталогом</h3><button class="admin-close" id="adminClose" type="button">Закрыть</button></div><form id="adminLogin" class="admin-form"><label>Email<input id="adminEmail" type="email" autocomplete="username" required></label><label>Пароль<input id="adminPassword" type="password" autocomplete="current-password" required></label><button class="btn primary" type="submit">ВОЙТИ</button><p id="adminMessage" class="admin-message" role="status"></p></form><div id="productEditor" hidden><div class="site-content-tools"><h3>Редактор текста сайта</h3><div id="siteContentEditor" class="site-content-editor"></div><div class="admin-actions"><button class="btn" id="addTextBlock" type="button">ДОБАВИТЬ ТЕКСТОВЫЙ БЛОК</button><button class="btn primary" id="saveSiteContent" type="button">СОХРАНИТЬ ТЕКСТЫ</button></div></div><form id="productForm" class="admin-form"><input id="productId" type="hidden"><label>Название<input id="productName" maxlength="120" required></label><label>Категория<input id="productCategory" maxlength="80" required></label><label>Цена<input id="productPrice" type="number" min="0" step="0.01" required></label><label>Описание (показывается только при открытии карточки)<textarea id="productDescription" maxlength="1000" rows="5" placeholder="Подробное описание товара. На плитке каталога этот текст не отображается."></textarea></label><label>Фотография<input id="productImage" type="file" accept="image/*"></label><div class="admin-actions"><button class="btn primary" type="submit">СОХРАНИТЬ ТОВАР</button><button class="btn" id="productReset" type="button">ОЧИСТИТЬ</button><button class="btn" id="adminLogout" type="button">ВЫЙТИ</button></div><p id="productMessage" class="admin-message" role="status" aria-live="polite"></p></form><div id="adminProducts" class="admin-products"></div></div></div>
 <footer><span>© <span id="year"></span> MRAMORSHOP</span><span>BLACK MARBLE · PURPLE LIGHT</span></footer>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="catalog.js?v=20261213-24"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="catalog.js?v=20261213-25"></script><script>
 document.getElementById('year').textContent=new Date().getFullYear();
 const intro=document.getElementById('introScreen');
 const enterIntro=()=>{if(!intro)return;intro.classList.add('is-leaving');window.setTimeout(()=>intro.remove(),750);};
