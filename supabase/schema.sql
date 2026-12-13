@@ -42,3 +42,32 @@ drop policy if exists "Admins can update product images" on storage.objects;
 create policy "Admins can update product images" on storage.objects for update using (bucket_id = 'product-images' and public.is_mramor_admin()) with check (bucket_id = 'product-images' and public.is_mramor_admin());
 drop policy if exists "Admins can delete product images" on storage.objects;
 create policy "Admins can delete product images" on storage.objects for delete using (bucket_id = 'product-images' and public.is_mramor_admin());
+
+-- Editable page copy and custom information blocks.
+create table if not exists public.site_content (
+ key text primary key, label text not null, value text not null default '',
+ sort_order integer not null default 0, is_custom boolean not null default false,
+ updated_at timestamptz not null default now()
+);
+alter table public.site_content enable row level security;
+drop policy if exists "Public can read site content" on public.site_content;
+create policy "Public can read site content" on public.site_content for select using (true);
+drop policy if exists "Admins can insert site content" on public.site_content;
+create policy "Admins can insert site content" on public.site_content for insert with check (public.is_mramor_admin());
+drop policy if exists "Admins can update site content" on public.site_content;
+create policy "Admins can update site content" on public.site_content for update using (public.is_mramor_admin()) with check (public.is_mramor_admin());
+drop policy if exists "Admins can delete site content" on public.site_content;
+create policy "Admins can delete site content" on public.site_content for delete using (public.is_mramor_admin());
+insert into public.site_content (key,label,value,sort_order,is_custom) values
+('hero-kicker','Главный маленький заголовок','Информационная страница проекта',1,false),
+('hero-title','Главный заголовок','ТЁМНАЯ ЭСТЕТИКА.',2,false),
+('hero-highlight','Выделенная строка заголовка','ЧИСТЫЙ СТИЛЬ.',3,false),
+('hero-lead','Описание на главном экране','MramorShop — минималистичная информационная площадка с выразительной визуальной идентичностью в эстетике чёрного мрамора и фиолетового света.',4,false),
+('about-title','Заголовок блока О проекте','MramorShop',5,false),
+('about-copy','Текст блока О проекте','Строгая визуальная система, понятная навигация и справочная информация. Страница предназначена для знакомства с проектом и связи по общим вопросам.',6,false),
+('info-title','Заголовок блока Информация','Всё по делу',7,false),
+('card1-title','Заголовок карточки 1','О проекте',8,false),('card1-copy','Текст карточки 1','Общие сведения и информация о проекте MramorShop.',9,false),
+('card2-title','Заголовок карточки 2','Обновления',10,false),('card2-copy','Текст карточки 2','Информационные сообщения и новости о работе проекта.',11,false),
+('card3-title','Заголовок карточки 3','Обратная связь',12,false),('card3-copy','Текст карточки 3','Канал для общих вопросов и обращений.',13,false),
+('contacts-title','Заголовок контактов','Связаться с нами',14,false),('contacts-copy','Текст контактов','Контактные данные будут добавлены после подтверждения официального канала связи.',15,false)
+on conflict (key) do nothing;
