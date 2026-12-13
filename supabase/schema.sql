@@ -71,3 +71,17 @@ insert into public.site_content (key,label,value,sort_order,is_custom) values
 ('card3-title','Заголовок карточки 3','Обратная связь',12,false),('card3-copy','Текст карточки 3','Канал для общих вопросов и обращений.',13,false),
 ('contacts-title','Заголовок контактов','Связаться с нами',14,false),('contacts-copy','Текст контактов','Контактные данные будут добавлены после подтверждения официального канала связи.',15,false)
 on conflict (key) do nothing;
+
+
+-- Explicit SQL grants for catalog access through the Supabase client.
+-- RLS policies above still restrict writes to administrators.
+grant usage on schema public to anon, authenticated;
+grant select on table public.products to anon;
+grant select, insert, update, delete on table public.products to authenticated;
+grant select on table public.site_content to anon;
+grant select, insert, update, delete on table public.site_content to authenticated;
+
+-- Permissions for product image uploads and public image display.
+grant usage on schema storage to anon, authenticated;
+grant select on table storage.objects to anon, authenticated;
+grant insert, update, delete on table storage.objects to authenticated;
