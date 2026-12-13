@@ -163,50 +163,6 @@ input,select,textarea{font-size:16px}
 
 
 
-/* Animated pixel mosaic: gentle twinkle and moving light across tiles */
-.btn,.admin-product-row button,.intro-enter{
-  background-size:8px 8px,8px 8px,180% 180%!important;
-  animation:pixel-button-flow 5.2s steps(8,end) infinite, pixel-button-glow 3.4s ease-in-out infinite;
-  will-change:background-position,box-shadow,filter;
-}
-.btn:nth-of-type(2n),.admin-product-row button:nth-child(2n){animation-delay:-1.7s,-.8s}
-@keyframes pixel-button-flow{
-  0%{background-position:0 0,0 0,0% 50%}
-  50%{background-position:8px -8px,-8px 8px,100% 50%}
-  100%{background-position:16px -16px,-16px 16px,0% 50%}
-}
-@keyframes pixel-button-glow{
-  0%,100%{filter:brightness(.96);box-shadow:inset 0 0 0 1px #ffffff18,0 0 0 2px #09070f,0 0 0 3px #684b7a,0 5px 15px #0008}
-  50%{filter:brightness(1.16);box-shadow:inset 0 0 0 1px #ffffff35,0 0 0 2px #09070f,0 0 0 3px #c078a0,0 0 19px #bd5b9860}
-}
-.product-card{overflow:hidden}
-.product-card:after{
-  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
-  opacity:.22;
-  background-image:
-    radial-gradient(circle,var(--tile-accent) 0 1px,transparent 1.8px),
-    repeating-linear-gradient(0deg,transparent 0 7px,#08070d88 7px 8px),
-    repeating-linear-gradient(90deg,transparent 0 7px,#08070d88 7px 8px);
-  background-size:17px 17px,8px 8px,8px 8px;
-  background-position:0 0,0 0,0 0;
-  mix-blend-mode:screen;
-  animation:pixel-card-twinkle 4.8s steps(7,end) infinite;
-}
-.product-card:nth-child(6n+2):after{animation-delay:-.7s}
-.product-card:nth-child(6n+3):after{animation-delay:-1.4s}
-.product-card:nth-child(6n+4):after{animation-delay:-2.1s}
-.product-card:nth-child(6n+5):after{animation-delay:-2.8s}
-.product-card:nth-child(6n):after{animation-delay:-3.5s}
-@keyframes pixel-card-twinkle{
-  0%,100%{opacity:.13;background-position:0 0,0 0,0 0;filter:brightness(.9)}
-  25%{opacity:.31;background-position:17px -17px,8px 0,0 8px;filter:brightness(1.18)}
-  55%{opacity:.2;background-position:34px 0,0 8px,8px 0;filter:brightness(1.05)}
-  80%{opacity:.36;background-position:17px 17px,8px 8px,0 0;filter:brightness(1.22)}
-}
-@media(prefers-reduced-motion:reduce){
-  .btn,.admin-product-row button,.intro-enter,.product-card:after{animation:none!important;will-change:auto}
-}
-
 </style>
 </head>
 <body>
@@ -231,7 +187,7 @@ input,select,textarea{font-size:16px}
 </main>
 <footer><span>© <span id="year"></span> MRAMORSHOP</span><span>BLACK MARBLE · PURPLE LIGHT</span></footer>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="catalog.js?v=20261213-8"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="catalog.js?v=20261213-9"></script><script>
 document.getElementById('year').textContent=new Date().getFullYear();
 const intro=document.getElementById('introScreen');
 const enterIntro=()=>{if(!intro)return;intro.classList.add('is-leaving');window.setTimeout(()=>intro.remove(),750);};
