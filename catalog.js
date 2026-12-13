@@ -28,6 +28,32 @@
       return;
     }
     client = window.supabase.createClient(window.MRAMOR_SUPABASE_URL, window.MRAMOR_SUPABASE_ANON_KEY);
+    client.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") {
+        $("adminLogin").hidden = true;
+        $("productEditor").hidden = true;
+        let reset = $("passwordResetForm");
+        if (!reset) {
+          reset = document.createElement("form");
+          reset.id = "passwordResetForm";
+          reset.className = "admin-form";
+          reset.innerHTML = '<h3>Установка нового пароля</h3><label>Новый пароль<input id="newAdminPassword" type="password" minlength="8" autocomplete="new-password" required></label><button class="btn primary" type="submit">СОХРАНИТЬ НОВЫЙ ПАРОЛЬ</button>';
+          $("adminPanel").appendChild(reset);
+          reset.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const password = $("newAdminPassword").value;
+            const {error} = await client.auth.updateUser({password});
+            if (error) { message("Не удалось изменить пароль: " + error.message); return; }
+            await client.auth.signOut();
+            reset.remove();
+            $("adminLogin").hidden = false;
+            message("Пароль изменён. Теперь войдите с новым паролем.");
+          });
+        }
+        $("adminPanel").hidden = false;
+        message("Перейдите по ссылке из письма и задайте новый пароль.");
+      }
+    });
     const {data,error} = await client.from("products").select("*").eq("is_published",true).order("created_at",{ascending:false});
     if (error) { grid.textContent = "Не удалось загрузить каталог. Проверьте настройки базы данных."; console.error(error); return; }
     products = data || []; render();
