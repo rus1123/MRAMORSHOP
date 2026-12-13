@@ -15,7 +15,7 @@
     grid.innerHTML = list.length ? list.map(p => `<article class="product-card" data-product-id="${safe(p.id)}" tabindex="0" role="button" aria-label="Подробнее: ${safe(p.name)}">
       ${p.image_url ? `<div class="product-media"><img src="${safe(p.image_url)}" alt="${safe(p.name)}" loading="lazy"></div>` : '<div class="product-media product-media-empty"><span>MRAMORSHOP</span></div>'}
       <div class="product-body"><div class="product-category">${safe(p.category)}</div><h3>${safe(p.name)}</h3>
-      <p class="product-description">${safe(p.description || "")}</p><div class="product-price">${money(p.price)}</div></div></article>`).join("") :
+      <div class="product-price">${money(p.price)}</div></div></article>`).join("") :
       '<div class="catalog-empty">Пока нет опубликованных товаров.</div>';
     const cats = [...new Set(products.map(p=>p.category).filter(Boolean))].sort();
     const select = $("catalogCategory"), old = select.value;
