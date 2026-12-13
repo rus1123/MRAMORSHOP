@@ -1,4 +1,4 @@
-// Заполни после создания проекта Supabase. Anon key предназначен для браузера;
-// безопасность обеспечивается RLS-политиками из supabase/schema.sql.
-window.MRAMOR_SUPABASE_URL = "ВСТАВЬ_URL_ПРОЕКТА";
-window.MRAMOR_SUPABASE_ANON_KEY = "ВСТАВЬ_PUBLISHABLE_ИЛИ_ANON_KEY";
+// Supabase public client configuration.
+// Keep secret/service_role keys out of browser code.
+window.MRAMOR_SUPABASE_URL = "https://sohvoglwrffhjezquzhe.supabase.co";
+window.MRAMOR_SUPABASE_ANON_KEY = "sb_publishable_Iz_jdzICYq_l_QX__XoQbQ_tXs42-Dy";
