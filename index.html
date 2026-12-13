@@ -308,6 +308,51 @@ header:before{filter:drop-shadow(0 0 6px #bdeaff99)}
 @keyframes winter-glow{from{opacity:.18;transform:translateX(-1%)}to{opacity:.42;transform:translateX(1%)}}
 @media(prefers-reduced-motion:reduce){body:after{animation:none}}
 
+
+/* Richer winter-night backdrop with aurora and marble depth */
+body{
+  background:
+    radial-gradient(ellipse at 12% 18%,#284f6d88 0,transparent 30%),
+    radial-gradient(ellipse at 88% 24%,#56346f77 0,transparent 32%),
+    radial-gradient(ellipse at 52% 82%,#1d536366 0,transparent 38%),
+    radial-gradient(ellipse at 50% 45%,#20263a 0,transparent 58%),
+    linear-gradient(145deg,#060a12 0%,#101626 42%,#0b1020 72%,#080b13 100%);
+  background-attachment:fixed;
+}
+body:before{
+  opacity:.34;
+  background:
+    radial-gradient(ellipse at 18% 28%,#a9eaff16 0 1px,transparent 2px),
+    radial-gradient(ellipse at 78% 68%,#e0c4ff18 0 1px,transparent 2px),
+    repeating-linear-gradient(128deg,transparent 0 110px,#c3eaff0b 111px,transparent 113px 205px),
+    repeating-linear-gradient(38deg,transparent 0 160px,#b98be90a 161px,transparent 163px 270px);
+  background-size:190px 190px,240px 240px,auto,auto;
+  animation:marble-drift 32s linear infinite;
+}
+body:after{
+  content:"";position:fixed;inset:-18%;z-index:0;pointer-events:none;
+  opacity:.55;filter:blur(32px);
+  background:
+    conic-gradient(from 210deg at 22% 38%,transparent 0 18%,#70c9ed20 24%,transparent 34% 55%,#a77de51c 64%,transparent 76%),
+    conic-gradient(from 35deg at 78% 58%,transparent 0 20%,#69d5c51a 29%,transparent 40% 62%,#8ab8f51b 72%,transparent 82%);
+  animation:aurora-flow 24s ease-in-out infinite alternate;
+}
+.wrap{z-index:1}
+.intro-screen{background:
+  radial-gradient(ellipse at 22% 26%,#32617c99 0,transparent 34%),
+  radial-gradient(ellipse at 80% 70%,#704b8b77 0,transparent 36%),
+  radial-gradient(ellipse at 50% 48%,#1c344b 0,transparent 58%),
+  linear-gradient(145deg,#060a12,#101626 60%,#080b13)}
+.hero{position:relative}
+.hero:before{
+  content:"";position:absolute;z-index:-1;left:-9%;top:8%;width:70%;height:85%;
+  background:radial-gradient(ellipse,#7cc9ed14,transparent 68%);
+  filter:blur(18px);pointer-events:none;
+}
+@keyframes aurora-flow{from{transform:translate3d(-2%,-1%,0) rotate(-5deg) scale(1)}to{transform:translate3d(2%,2%,0) rotate(6deg) scale(1.08)}}
+@keyframes marble-drift{from{background-position:0 0,0 0,0 0,0 0}to{background-position:190px 120px,-240px 180px,70px 0,-60px 40px}}
+@media(prefers-reduced-motion:reduce){body:before,body:after{animation:none}}
+
 </style>
 </head>
 <body>\n<div class="snowfall" aria-hidden="true"><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span></div>
@@ -333,7 +378,7 @@ header:before{filter:drop-shadow(0 0 6px #bdeaff99)}
 <div class="admin-entry"><button class="btn" id="adminOpen" type="button">АДМИН-ПАНЕЛЬ</button></div><div id="adminPanel" class="admin-panel" hidden><div class="admin-head"><h3>Управление каталогом</h3><button class="admin-close" id="adminClose" type="button">Закрыть</button></div><form id="adminLogin" class="admin-form"><label>Email<input id="adminEmail" type="email" autocomplete="username" required></label><label>Пароль<input id="adminPassword" type="password" autocomplete="current-password" required></label><button class="btn primary" type="submit">ВОЙТИ</button><p id="adminMessage" class="admin-message" role="status"></p></form><div id="productEditor" hidden><div class="site-content-tools"><h3>Редактор текста сайта</h3><div id="siteContentEditor" class="site-content-editor"></div><div class="admin-actions"><button class="btn" id="addTextBlock" type="button">ДОБАВИТЬ ТЕКСТОВЫЙ БЛОК</button><button class="btn primary" id="saveSiteContent" type="button">СОХРАНИТЬ ТЕКСТЫ</button></div></div><form id="productForm" class="admin-form"><input id="productId" type="hidden"><label>Название<input id="productName" maxlength="120" required></label><label>Категория<input id="productCategory" maxlength="80" required></label><label>Цена<input id="productPrice" type="number" min="0" step="0.01" required></label><label>Описание<textarea id="productDescription" maxlength="1000" rows="3"></textarea></label><label>Фотография<input id="productImage" type="file" accept="image/*"></label><div class="admin-actions"><button class="btn primary" type="submit">СОХРАНИТЬ ТОВАР</button><button class="btn" id="productReset" type="button">ОЧИСТИТЬ</button><button class="btn" id="adminLogout" type="button">ВЫЙТИ</button></div><p id="productMessage" class="admin-message" role="status" aria-live="polite"></p></form><div id="adminProducts" class="admin-products"></div></div></div>
 <footer><span>© <span id="year"></span> MRAMORSHOP</span><span>BLACK MARBLE · PURPLE LIGHT</span></footer>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="catalog.js?v=20261213-21"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="catalog.js?v=20261213-22"></script><script>
 document.getElementById('year').textContent=new Date().getFullYear();
 const intro=document.getElementById('introScreen');
 const enterIntro=()=>{if(!intro)return;intro.classList.add('is-leaving');window.setTimeout(()=>intro.remove(),750);};
