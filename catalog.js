@@ -281,6 +281,6 @@
     }
   });
   $("productReset").addEventListener("click",()=>{$("productForm").reset();$("productId").value="";});
-  $("adminLogout").addEventListener("click",async()=>{await client.auth.signOut();isAdmin=false;$("productEditor").hidden=true;$("adminLogin").hidden=false;message("Вы вышли из панели.");});
+  $("adminLogout").addEventListener("click",async()=>{await client.auth.signOut();isAdmin=false;if(orderPoll)clearInterval(orderPoll);$("productEditor").hidden=true;$("adminLogin").hidden=false;const open=$("adminOpen");if(open)open.textContent="АДМИН-ПАНЕЛЬ";message("Вы вышли из панели.");});
   load();
 })();
