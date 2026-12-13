@@ -4,7 +4,7 @@
   if (!grid) return;
   const configReady = window.MRAMOR_SUPABASE_URL && window.MRAMOR_SUPABASE_ANON_KEY &&
     !window.MRAMOR_SUPABASE_URL.includes("ВСТАВЬ") && !window.MRAMOR_SUPABASE_ANON_KEY.includes("ВСТАВЬ");
-  let client = null, products = [], isAdmin = false;
+  let client = null, products = [], isAdmin = false, cart = JSON.parse(localStorage.getItem("mramor-cart") || "[]"), orderPoll = null;
   const money = (v) => new Intl.NumberFormat("ru-RU", {maximumFractionDigits:2}).format(Number(v)) + " ₽";
   const safe = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function render() {
@@ -22,6 +22,80 @@
     select.innerHTML = '<option value="">Все категории</option>' + cats.map(c=>`<option value="${safe(c)}">${safe(c)}</option>`).join("");
     select.value = cats.includes(old) ? old : "";
   }
+  function saveCart(){localStorage.setItem("mramor-cart",JSON.stringify(cart));renderCartButton();}
+  function renderCartButton(){
+    let b=$("cartOpen");
+    if(!b){b=document.createElement("button");b.id="cartOpen";b.className="cart-fab";b.type="button";b.addEventListener("click",openCart);document.body.appendChild(b);}
+    const count=cart.reduce((n,x)=>n+x.quantity,0),sum=cart.reduce((n,x)=>n+x.price*x.quantity,0);
+    b.textContent="ПРЕДЗАКАЗ · "+count+" · "+money(sum);b.hidden=count===0;
+  }
+  function addToCart(p,quantity=1){
+    const old=cart.find(x=>x.id===p.id);
+    if(old)old.quantity=Math.min(99,old.quantity+quantity);
+    else cart.push({id:p.id,name:p.name,price:Number(p.price),image_url:p.image_url||"",quantity});
+    saveCart();closeProduct();openCart();
+  }
+  function ensureCartModal(){
+    let modal=$("cartModal");if(modal)return modal;
+    modal=document.createElement("div");modal.id="cartModal";modal.className="order-modal";modal.hidden=true;
+    modal.innerHTML='<div class="order-backdrop" data-cart-close></div><section class="order-box" role="dialog" aria-modal="true" aria-labelledby="cartTitle"><button class="order-close" type="button" data-cart-close>×</button><h2 id="cartTitle">Ваш предзаказ</h2><div id="cartItems"></div><div class="order-total" id="cartTotal"></div><div class="order-actions"><button type="button" class="btn" data-cart-close>ПРОДОЛЖИТЬ ВЫБОР</button><button type="button" class="btn primary" id="checkoutStart">ОФОРМИТЬ ПРЕДЗАКАЗ</button></div></section>';
+    document.body.appendChild(modal);
+    modal.addEventListener("click",e=>{if(e.target.closest("[data-cart-close]"))modal.hidden=true;});
+    modal.querySelector("#checkoutStart").addEventListener("click",openCheckout);
+    return modal;
+  }
+  function openCart(){
+    const modal=ensureCartModal(),host=$("cartItems");
+    host.innerHTML=cart.length?cart.map(x=>'<div class="cart-row"><div><b>'+safe(x.name)+'</b><small>'+money(x.price)+' за шт.</small></div><div class="cart-qty"><button data-qty="-1" data-id="'+safe(x.id)+'">−</button><span>'+x.quantity+'</span><button data-qty="1" data-id="'+safe(x.id)+'">+</button><button data-remove="'+safe(x.id)+'" aria-label="Убрать">×</button></div></div>').join(""):'<p>Корзина пока пуста.</p>';
+    $("cartTotal").textContent="Итого: "+money(cart.reduce((n,x)=>n+x.price*x.quantity,0));
+    host.querySelectorAll("[data-qty]").forEach(b=>b.addEventListener("click",()=>{const x=cart.find(i=>i.id===b.dataset.id);if(x)x.quantity+=Number(b.dataset.qty);cart=cart.filter(i=>i.quantity>0);saveCart();openCart();}));
+    host.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{cart=cart.filter(i=>i.id!==b.dataset.remove);saveCart();openCart();}));
+    modal.hidden=false;
+  }
+  function openCheckout(){
+    if(!cart.length)return;
+    const modal=ensureCheckoutModal();$("cartModal").hidden=true;modal.hidden=false;
+  }
+  function ensureCheckoutModal(){
+    let modal=$("checkoutModal");if(modal)return modal;
+    modal=document.createElement("div");modal.id="checkoutModal";modal.className="order-modal";modal.hidden=true;
+    modal.innerHTML='<div class="order-backdrop" data-checkout-close></div><section class="order-box" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle"><button class="order-close" type="button" data-checkout-close>×</button><h2 id="checkoutTitle">Оформление предзаказа</h2><form id="preorderForm" class="preorder-form"><label>Имя<input name="customer_name" maxlength="100" required placeholder="Как к вам обращаться"></label><label>Телефон<input name="phone" type="tel" maxlength="40" required placeholder="+7 999 123-45-67"></label><div class="form-label">Получение</div><div class="choice-row"><label><input type="radio" name="fulfillment" value="delivery" checked> Доставка</label><label><input type="radio" name="fulfillment" value="pickup"> Самовывоз</label></div><label id="addressField">Адрес доставки<textarea name="address" maxlength="500" required placeholder="Улица, дом, квартира, подъезд"></textarea></label><div class="form-label">Желаемое время</div><div class="choice-row"><label><input type="radio" name="time_type" value="asap" checked> Как можно скорее</label><label><input type="radio" name="time_type" value="specific"> Указать время</label></div><label id="timeField" hidden>Желаемое время<input name="desired_time" type="datetime-local"></label><label>Комментарий <small>(необязательно)</small><textarea name="comment" maxlength="1000" placeholder="Что нам нужно знать о заказе?"></textarea></label><div class="checkout-summary" id="checkoutSummary"></div><button class="btn primary" type="submit">ОТПРАВИТЬ ПРЕДЗАКАЗ</button><p class="admin-message" id="checkoutMessage" role="status"></p></form></section>';
+    document.body.appendChild(modal);
+    modal.addEventListener("click",e=>{if(e.target.closest("[data-checkout-close]"))modal.hidden=true;});
+    const form=modal.querySelector("#preorderForm");
+    form.querySelectorAll('[name="fulfillment"]').forEach(r=>r.addEventListener("change",()=>{const delivery=form.fulfillment.value==="delivery";$("addressField").hidden=!delivery;form.address.required=delivery;}));
+    form.querySelectorAll('[name="time_type"]').forEach(r=>r.addEventListener("change",()=>{$("timeField").hidden=form.time_type.value!=="specific";}));
+    form.addEventListener("submit",submitPreorder);
+    return modal;
+  }
+  async function submitPreorder(e){
+    e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),data=new FormData(form);
+    if(!client||!configReady){$("checkoutMessage").textContent="Сервис предзаказов временно недоступен.";return;}
+    const items=cart.map(x=>({product_id:x.id,name:x.name,unit_price:x.price,quantity:x.quantity,line_total:x.price*x.quantity}));
+    const total=items.reduce((n,x)=>n+x.line_total,0);
+    const fulfillment=data.get("fulfillment"),timeType=data.get("time_type");
+    const payload={customer_name:String(data.get("customer_name")).trim(),phone:String(data.get("phone")).trim(),fulfillment,address:fulfillment==="delivery"?String(data.get("address")).trim():"",time_type:timeType,desired_time:timeType==="specific"?data.get("desired_time")||null:null,comment:String(data.get("comment")||"").trim(),items,total,status:"new"};
+    if(!payload.customer_name||!payload.phone||!items.length){$("checkoutMessage").textContent="Заполните обязательные поля.";return;}
+    button.disabled=true;button.textContent="ОТПРАВЛЯЕМ...";
+    try{
+      const {error}=await client.from("preorders").insert(payload);
+      if(error)throw error;
+      cart=[];saveCart();form.reset();$("checkoutModal").hidden=true;
+      alert("Предзаказ отправлен! Менеджер свяжется с вами для подтверждения.");
+      if(isAdmin)await loadPreorders();
+    }catch(error){console.error("Preorder submit:",error);$("checkoutMessage").textContent="Не удалось отправить заявку. "+(error.message||"Попробуйте позже.");}
+    finally{button.disabled=false;button.textContent="ОТПРАВИТЬ ПРЕДЗАКАЗ";}
+  }
+  async function loadPreorders(){
+    if(!isAdmin)return;
+    const host=$("adminPreorders");if(!host)return;
+    const {data,error}=await client.from("preorders").select("*").order("created_at",{ascending:false}).limit(100);
+    if(error){host.textContent="Не удалось загрузить предзаказы. Выполните обновлённый SQL в Supabase.";return;}
+    const fresh=(data||[]).filter(x=>x.status==="new").length;
+    const open=$("adminOpen");if(open)open.textContent="АДМИН-ПАНЕЛЬ"+(fresh?" · НОВЫЕ: "+fresh:"");
+    host.innerHTML=(data||[]).map(o=>'<article class="preorder-admin-card"><div class="preorder-admin-head"><b>'+safe(o.customer_name)+'</b><span>'+new Date(o.created_at).toLocaleString("ru-RU")+'</span></div><p>'+safe(o.phone)+' · '+(o.fulfillment==="delivery"?"Доставка: "+safe(o.address):"Самовывоз")+'</p><p>'+safe((o.items||[]).map(i=>i.name+" × "+i.quantity).join(", "))+'</p><p><b>'+money(o.total)+'</b> · '+safe(o.comment||"Без комментария")+'</p><label>Статус<select data-order-status="'+safe(o.id)+'"><option value="new">Новый</option><option value="processing">В обработке</option><option value="confirmed">Подтверждён</option><option value="cancelled">Отменён</option></select></label></article>').join("")||"Предзаказов пока нет.";
+    host.querySelectorAll("[data-order-status]").forEach(sel=>{const o=data.find(x=>x.id===sel.dataset.orderStatus);sel.value=o.status;sel.addEventListener("change",async()=>{const {error}=await client.from("preorders").update({status:sel.value}).eq("id",sel.dataset.orderStatus);if(error){message("Не удалось обновить статус: "+error.message);return;}await loadPreorders();});});
+  }
   function openProduct(p) {
     let modal = $("productDetailModal");
     if (!modal) {
@@ -29,7 +103,7 @@
       modal.id = "productDetailModal";
       modal.className = "product-detail-modal";
       modal.hidden = true;
-      modal.innerHTML = '<div class="product-detail-backdrop" data-detail-close></div><div class="product-detail-box" role="dialog" aria-modal="true" aria-labelledby="productDetailTitle"><button class="product-detail-close" type="button" aria-label="Закрыть" data-detail-close>×</button><div class="product-detail-image-wrap" id="productDetailImageWrap"></div><div class="product-detail-content"><div class="product-category" id="productDetailCategory"></div><h2 id="productDetailTitle"></h2><p id="productDetailDescription"></p><div class="product-price" id="productDetailPrice"></div></div></div>';
+      modal.innerHTML = '<div class="product-detail-backdrop" data-detail-close></div><div class="product-detail-box" role="dialog" aria-modal="true" aria-labelledby="productDetailTitle"><button class="product-detail-close" type="button" aria-label="Закрыть" data-detail-close>×</button><div class="product-detail-image-wrap" id="productDetailImageWrap"></div><div class="product-detail-content"><div class="product-category" id="productDetailCategory"></div><h2 id="productDetailTitle"></h2><p id="productDetailDescription"></p><div class="product-price" id="productDetailPrice"></div><button class="btn primary" id="productAddToCart" type="button">ДОБАВИТЬ В ПРЕДЗАКАЗ</button></div></div>';
       document.body.appendChild(modal);
       modal.addEventListener("click", e => { if (e.target.closest("[data-detail-close]")) closeProduct(); });
       document.addEventListener("keydown", e => { if (e.key === "Escape") closeProduct(); });
@@ -50,6 +124,7 @@
     $("productDetailTitle").textContent = p.name || "";
     $("productDetailDescription").textContent = p.description || "Описание пока не добавлено.";
     $("productDetailPrice").textContent = money(p.price);
+    $("productAddToCart").onclick=()=>addToCart(p);
     modal.hidden = false;
     document.body.classList.add("product-detail-open");
     modal.querySelector(".product-detail-close").focus();
@@ -136,7 +211,7 @@
       console.error("Admin check failed:", adminError || admin);
       return;
     }
-    isAdmin=true;$("adminLogin").hidden=true;$("productEditor").hidden=false;message("Вход выполнен.");await loadAdmin();await loadContentEditor();
+    isAdmin=true;$("adminLogin").hidden=true;$("productEditor").hidden=false;message("Вход выполнен.");await loadAdmin();await loadContentEditor();await loadPreorders();if(orderPoll)clearInterval(orderPoll);orderPoll=setInterval(loadPreorders,30000);
   });
   let siteContentRows=[];
   async function loadPublicContent(){
