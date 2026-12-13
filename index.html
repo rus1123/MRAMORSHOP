@@ -354,10 +354,15 @@ body:after{
 @media(prefers-reduced-motion:reduce){body:before,body:after{animation:none}}
 
 
+
+/* Quiet original winter ambience controls */
+.ambient-toggle{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:80;border:1px solid #8b704b;background:#100f18dd;color:#ead7a4;padding:9px 12px;font:700 10px/1 Inter,system-ui,sans-serif;letter-spacing:.1em;cursor:pointer;backdrop-filter:blur(8px);box-shadow:0 3px 14px #0008}
+.ambient-toggle[hidden]{display:none}
 </style>
 </head>
 <body>\n<div class="snowfall" aria-hidden="true"><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span></div>
 <div class="intro-screen" id="introScreen" role="dialog" aria-label="Добро пожаловать в MramorShop"><div class="intro-inner"><div class="intro-mark">MRAMOR<span>SHOP</span></div><div class="intro-line"></div><div class="intro-caption">ТЁМНАЯ ЭСТЕТИКА · ЧИСТЫЙ СТИЛЬ</div><button class="intro-enter" id="introEnter" type="button">ВОЙТИ НА САЙТ</button></div></div>
+<button class="ambient-toggle" id="ambientToggle" type="button" aria-pressed="false" hidden>♫ МУЗЫКА: ВЫКЛ</button>
 <div class="wrap">
 <header><a class="logo" href="#top">MRAMOR<span>SHOP</span></a><span class="pill">TELEGRAM MINI APP</span></header>
 <main id="top">
@@ -400,7 +405,56 @@ function playIntroWhoosh(){
     source.onended=()=>ctx.close();
   }catch(e){}
 }
-document.getElementById('introEnter')?.addEventListener('click',()=>{playIntroWhoosh();enterIntro();});
+
+let winterAudio=null,winterMusicOn=false;
+function startWinterMusic(){
+  try{
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
+    if(!winterAudio){
+      const ctx=new AudioCtx(),duration=18,length=Math.floor(ctx.sampleRate*duration);
+      const buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);
+      const chords=[[261.63,329.63,392.00],[220.00,261.63,329.63],[174.61,220.00,261.63],[196.00,246.94,293.66]];
+      const bells=[{t:.8,f:783.99},{t:3.1,f:659.25},{t:5.7,f:587.33},{t:8.6,f:659.25},{t:11.2,f:880},{t:14.5,f:783.99},{t:16.4,f:659.25}];
+      for(let i=0;i<length;i++){
+        const t=i/ctx.sampleRate,section=Math.floor(t/4.5)%4,local=(t%4.5)/4.5;
+        const fade=.5-.5*Math.cos(local*Math.PI*2);
+        const chordA=chords[section],chordB=chords[(section+1)%4];
+        let sample=0;
+        for(let n=0;n<3;n++){
+          const f=chordA[n]*(1-fade)+chordB[n]*fade;
+          sample+=Math.sin(2*Math.PI*f*t)*.22+Math.sin(2*Math.PI*f*2*t)*.035;
+        }
+        for(const bell of bells){
+          const age=t-bell.t;
+          if(age>=0&&age<2.2)sample+=Math.sin(2*Math.PI*bell.f*age)*Math.exp(-age*2.7)*.13;
+        }
+        const swell=.78+.22*Math.sin(2*Math.PI*t/18);
+        data[i]=sample*.11*swell;
+      }
+      const source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;
+      const gain=ctx.createGain();gain.gain.value=0;
+      source.connect(gain);gain.connect(ctx.destination);source.start();
+      winterAudio={ctx,source,gain};
+    }
+    winterAudio.ctx.resume();
+    winterAudio.gain.gain.cancelScheduledValues(winterAudio.ctx.currentTime);
+    winterAudio.gain.gain.setTargetAtTime(.42,winterAudio.ctx.currentTime,.9);
+    winterMusicOn=true;updateMusicButton();
+  }catch(e){}
+}
+function stopWinterMusic(){
+  if(!winterAudio)return;
+  winterAudio.gain.gain.cancelScheduledValues(winterAudio.ctx.currentTime);
+  winterAudio.gain.gain.setTargetAtTime(0,winterAudio.ctx.currentTime,.25);
+  winterMusicOn=false;updateMusicButton();
+}
+function updateMusicButton(){
+  const b=document.getElementById('ambientToggle');if(!b)return;
+  b.hidden=false;b.textContent=winterMusicOn?'♫ МУЗЫКА: ВКЛ':'♫ МУЗЫКА: ВЫКЛ';b.setAttribute('aria-pressed',String(winterMusicOn));
+}
+document.getElementById('ambientToggle')?.addEventListener('click',()=>winterMusicOn?stopWinterMusic():startWinterMusic());
+
+document.getElementById('introEnter')?.addEventListener('click',()=>{playIntroWhoosh();startWinterMusic();enterIntro();});
 if(window.Telegram&&window.Telegram.WebApp){const tg=window.Telegram.WebApp;tg.ready();tg.expand();try{tg.setHeaderColor('#09070f');tg.setBackgroundColor('#09070f')}catch(e){}}
 </script>
 </body></html>
